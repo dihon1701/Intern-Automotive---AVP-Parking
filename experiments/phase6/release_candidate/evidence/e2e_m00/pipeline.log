@@ -1,0 +1,549 @@
+[OK] Source scripts: <PHASE6_WORKSPACE>/P6_1_1_prototype
+[OK] Output directory: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01
+[OK] MetaDrive repository: <AVP_WORKSPACE>/metadrive
+[OK] MetaDrive environment: <AVP_WORKSPACE>/metadrive_env
+[OK] ROS2 setup: /opt/ros/jazzy/setup.bash
+
+============================================================
+STAGE: 1/10 - Geometry extraction
+============================================================
+===== INITIALIZING METADRIVE =====
+Map type: PGMap
+
+===== EXTRACTING LANES =====
+OK | ['>', '>>', 0] | StraightLane | L=10.000 m | W=3.500 m | points=201
+OK | ['->>', '->', 0] | StraightLane | L=10.000 m | W=3.500 m | points=201
+OK | ['>>', '>>>', 0] | StraightLane | L=20.000 m | W=3.500 m | points=401
+OK | ['->>>', '->>', 0] | StraightLane | L=20.000 m | W=3.500 m | points=401
+OK | ['>>>', '1P0_0_', 0] | StraightLane | L=11.500 m | W=3.500 m | points=231
+OK | ['>>>', '1P1_3_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['>>>', '1P2_4_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['>>>', '1P3_1_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['>>>', '1P4_0_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['-1P0_0_', '->>>', 0] | StraightLane | L=11.500 m | W=3.500 m | points=231
+OK | ['-1P0_0_', '1P1_1_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['-1P0_0_', '1P2_0_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['-1P0_0_', '1P3_3_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['-1P0_0_', '1P4_4_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P0_0_', '1P0_1_', 0] | StraightLane | L=4.000 m | W=3.500 m | points=81
+OK | ['-1P0_1_', '-1P0_0_', 0] | StraightLane | L=4.000 m | W=3.500 m | points=81
+OK | ['1P1_1_', '1P1_2_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P1_3_', '1P1_4_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P1_4_', '1P1_1_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P1_5_', '1P1_6_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P1_6_', '1P1_7_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P1_6_', '1P1_8_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P1_7_', '->>>', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P1_8_', '1P0_0_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P2_0_', '1P2_1_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P2_1_', '1P2_2_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P2_4_', '1P2_1_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P2_5_', '1P2_6_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P2_6_', '->>>', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P2_6_', '1P2_8_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P2_8_', '1P2_9_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P2_9_', '1P0_0_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P3_1_', '1P3_2_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P3_3_', '1P3_4_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P3_4_', '1P3_1_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P3_5_', '1P3_6_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P3_6_', '1P3_7_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P3_6_', '1P3_8_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P3_7_', '1P0_0_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P3_8_', '->>>', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P4_0_', '1P4_1_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P4_1_', '1P4_2_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P4_4_', '1P4_1_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P4_5_', '1P4_6_', 0] | StraightLane | L=8.000 m | W=3.500 m | points=161
+OK | ['1P4_6_', '1P0_0_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P4_6_', '1P4_8_', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+OK | ['1P4_8_', '1P4_9_', 0] | CircularLane | L=6.283 m | W=3.500 m | points=127
+OK | ['1P4_9_', '->>>', 0] | StraightLane | L=3.500 m | W=3.500 m | points=71
+
+===== VALIDATING DATASET =====
+Lane count: 48
+Unique lane IDs: 48
+Dataset validation: PASSED
+
+===== EXPORT COMPLETE =====
+Output: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_geometry_fine.json
+File size: 1209711 bytes
+
+Environment closed.
+[OK] Output: metadrive_geometry_fine.json
+
+============================================================
+STAGE: 2/10 - Topology analysis
+============================================================
+[OK] Input: metadrive_geometry_fine.json
+========== LOAD GEOMETRY JSON ==========
+JSON lane count: 48
+
+========== INITIALIZE METADRIVE ==========
+Map type: PGMap
+Live graph lane count: 48
+
+========== VERIFY LANE IDS ==========
+Lane ID comparison: PASSED
+Graph candidate count: 54
+
+========== ANALYZE GEOMETRY-ONLY PAIRS ==========
+Geometry-only candidate count: 40
+  Same direction: 8
+  Opposite direction: 32
+  Other direction: 0
+
+========== GRAPH CANDIDATE DETAILS ==========
+(>, >>, 0) -> (>>, >>>, 0) | node=>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>, >>>, 0) -> (>>>, 1P0_0_, 0) | node=>>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>, >>>, 0) -> (>>>, 1P1_3_, 0) | node=>>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>, >>>, 0) -> (>>>, 1P2_4_, 0) | node=>>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>, >>>, 0) -> (>>>, 1P3_1_, 0) | node=>>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>, >>>, 0) -> (>>>, 1P4_0_, 0) | node=>>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(->>>, ->>, 0) -> (->>, ->, 0) | node=->> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>>, 1P0_0_, 0) -> (1P0_0_, 1P0_1_, 0) | node=1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>>, 1P1_3_, 0) -> (1P1_3_, 1P1_4_, 0) | node=1P1_3_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>>, 1P2_4_, 0) -> (1P2_4_, 1P2_1_, 0) | node=1P2_4_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>>, 1P3_1_, 0) -> (1P3_1_, 1P3_2_, 0) | node=1P3_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(>>>, 1P4_0_, 0) -> (1P4_0_, 1P4_1_, 0) | node=1P4_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_0_, ->>>, 0) -> (->>>, ->>, 0) | node=->>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_0_, 1P1_1_, 0) -> (1P1_1_, 1P1_2_, 0) | node=1P1_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_0_, 1P2_0_, 0) -> (1P2_0_, 1P2_1_, 0) | node=1P2_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_0_, 1P3_3_, 0) -> (1P3_3_, 1P3_4_, 0) | node=1P3_3_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_0_, 1P4_4_, 0) -> (1P4_4_, 1P4_1_, 0) | node=1P4_4_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_1_, -1P0_0_, 0) -> (-1P0_0_, ->>>, 0) | node=-1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_1_, -1P0_0_, 0) -> (-1P0_0_, 1P1_1_, 0) | node=-1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_1_, -1P0_0_, 0) -> (-1P0_0_, 1P2_0_, 0) | node=-1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_1_, -1P0_0_, 0) -> (-1P0_0_, 1P3_3_, 0) | node=-1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(-1P0_1_, -1P0_0_, 0) -> (-1P0_0_, 1P4_4_, 0) | node=-1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_3_, 1P1_4_, 0) -> (1P1_4_, 1P1_1_, 0) | node=1P1_4_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_4_, 1P1_1_, 0) -> (1P1_1_, 1P1_2_, 0) | node=1P1_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_5_, 1P1_6_, 0) -> (1P1_6_, 1P1_7_, 0) | node=1P1_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_5_, 1P1_6_, 0) -> (1P1_6_, 1P1_8_, 0) | node=1P1_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_6_, 1P1_7_, 0) -> (1P1_7_, ->>>, 0) | node=1P1_7_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_6_, 1P1_8_, 0) -> (1P1_8_, 1P0_0_, 0) | node=1P1_8_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_7_, ->>>, 0) -> (->>>, ->>, 0) | node=->>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P1_8_, 1P0_0_, 0) -> (1P0_0_, 1P0_1_, 0) | node=1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_0_, 1P2_1_, 0) -> (1P2_1_, 1P2_2_, 0) | node=1P2_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_4_, 1P2_1_, 0) -> (1P2_1_, 1P2_2_, 0) | node=1P2_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_5_, 1P2_6_, 0) -> (1P2_6_, ->>>, 0) | node=1P2_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_5_, 1P2_6_, 0) -> (1P2_6_, 1P2_8_, 0) | node=1P2_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_6_, ->>>, 0) -> (->>>, ->>, 0) | node=->>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_6_, 1P2_8_, 0) -> (1P2_8_, 1P2_9_, 0) | node=1P2_8_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_8_, 1P2_9_, 0) -> (1P2_9_, 1P0_0_, 0) | node=1P2_9_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P2_9_, 1P0_0_, 0) -> (1P0_0_, 1P0_1_, 0) | node=1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_3_, 1P3_4_, 0) -> (1P3_4_, 1P3_1_, 0) | node=1P3_4_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_4_, 1P3_1_, 0) -> (1P3_1_, 1P3_2_, 0) | node=1P3_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_5_, 1P3_6_, 0) -> (1P3_6_, 1P3_7_, 0) | node=1P3_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_5_, 1P3_6_, 0) -> (1P3_6_, 1P3_8_, 0) | node=1P3_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_6_, 1P3_7_, 0) -> (1P3_7_, 1P0_0_, 0) | node=1P3_7_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_6_, 1P3_8_, 0) -> (1P3_8_, ->>>, 0) | node=1P3_8_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_7_, 1P0_0_, 0) -> (1P0_0_, 1P0_1_, 0) | node=1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P3_8_, ->>>, 0) -> (->>>, ->>, 0) | node=->>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_0_, 1P4_1_, 0) -> (1P4_1_, 1P4_2_, 0) | node=1P4_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_4_, 1P4_1_, 0) -> (1P4_1_, 1P4_2_, 0) | node=1P4_1_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_5_, 1P4_6_, 0) -> (1P4_6_, 1P0_0_, 0) | node=1P4_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_5_, 1P4_6_, 0) -> (1P4_6_, 1P4_8_, 0) | node=1P4_6_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_6_, 1P0_0_, 0) -> (1P0_0_, 1P0_1_, 0) | node=1P0_0_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_6_, 1P4_8_, 0) -> (1P4_8_, 1P4_9_, 0) | node=1P4_8_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_8_, 1P4_9_, 0) -> (1P4_9_, ->>>, 0) | node=1P4_9_ | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+(1P4_9_, ->>>, 0) -> (->>>, ->>, 0) | node=->>> | distance=0.0000 m | heading=0.00 deg | CONTINUOUS_DIRECTION
+
+========== GEOMETRY-ONLY: SAME DIRECTION ==========
+(>>>, 1P1_3_, 0) -> (1P4_0_, 1P4_1_, 0) | distance=0.0000 m | heading=0.00 deg
+(>>>, 1P4_0_, 0) -> (1P1_3_, 1P1_4_, 0) | distance=0.0000 m | heading=0.00 deg
+(-1P0_0_, 1P2_0_, 0) -> (1P3_3_, 1P3_4_, 0) | distance=0.0000 m | heading=0.00 deg
+(-1P0_0_, 1P3_3_, 0) -> (1P2_0_, 1P2_1_, 0) | distance=0.0000 m | heading=0.00 deg
+(1P1_6_, 1P1_7_, 0) -> (1P4_9_, ->>>, 0) | distance=0.0000 m | heading=0.00 deg
+(1P2_8_, 1P2_9_, 0) -> (1P3_7_, 1P0_0_, 0) | distance=0.0000 m | heading=0.00 deg
+(1P3_6_, 1P3_7_, 0) -> (1P2_9_, 1P0_0_, 0) | distance=0.0000 m | heading=0.00 deg
+(1P4_8_, 1P4_9_, 0) -> (1P1_7_, ->>>, 0) | distance=0.0000 m | heading=0.00 deg
+
+========== REPORT SAVED ==========
+<PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_topology_report_fine.json
+
+MetaDrive environment closed.
+[OK] Output: metadrive_topology_report_fine.json
+
+============================================================
+STAGE: 3/10 - Lane classification
+============================================================
+[OK] Input: metadrive_geometry_fine.json
+[OK] Input: metadrive_topology_report_fine.json
+========== CLASSIFICATION SUMMARY ==========
+MAIN_ROAD: 8
+PARKING_SPACE_LANE: 8
+ACCESS_CONNECTOR: 32
+
+========== LANE CLASSIFICATION ==========
+['>', '>>', 0]                                | MAIN_ROAD
+['->>', '->', 0]                              | MAIN_ROAD
+['>>', '>>>', 0]                              | MAIN_ROAD
+['->>>', '->>', 0]                            | MAIN_ROAD
+['>>>', '1P0_0_', 0]                          | MAIN_ROAD
+['>>>', '1P1_3_', 0]                          | ACCESS_CONNECTOR
+['>>>', '1P2_4_', 0]                          | ACCESS_CONNECTOR
+['>>>', '1P3_1_', 0]                          | ACCESS_CONNECTOR
+['>>>', '1P4_0_', 0]                          | ACCESS_CONNECTOR
+['-1P0_0_', '->>>', 0]                        | MAIN_ROAD
+['-1P0_0_', '1P1_1_', 0]                      | ACCESS_CONNECTOR
+['-1P0_0_', '1P2_0_', 0]                      | ACCESS_CONNECTOR
+['-1P0_0_', '1P3_3_', 0]                      | ACCESS_CONNECTOR
+['-1P0_0_', '1P4_4_', 0]                      | ACCESS_CONNECTOR
+['1P0_0_', '1P0_1_', 0]                       | MAIN_ROAD
+['-1P0_1_', '-1P0_0_', 0]                     | MAIN_ROAD
+['1P1_1_', '1P1_2_', 0]                       | PARKING_SPACE_LANE
+['1P1_3_', '1P1_4_', 0]                       | ACCESS_CONNECTOR
+['1P1_4_', '1P1_1_', 0]                       | ACCESS_CONNECTOR
+['1P1_5_', '1P1_6_', 0]                       | PARKING_SPACE_LANE
+['1P1_6_', '1P1_7_', 0]                       | ACCESS_CONNECTOR
+['1P1_6_', '1P1_8_', 0]                       | ACCESS_CONNECTOR
+['1P1_7_', '->>>', 0]                         | ACCESS_CONNECTOR
+['1P1_8_', '1P0_0_', 0]                       | ACCESS_CONNECTOR
+['1P2_0_', '1P2_1_', 0]                       | ACCESS_CONNECTOR
+['1P2_1_', '1P2_2_', 0]                       | PARKING_SPACE_LANE
+['1P2_4_', '1P2_1_', 0]                       | ACCESS_CONNECTOR
+['1P2_5_', '1P2_6_', 0]                       | PARKING_SPACE_LANE
+['1P2_6_', '->>>', 0]                         | ACCESS_CONNECTOR
+['1P2_6_', '1P2_8_', 0]                       | ACCESS_CONNECTOR
+['1P2_8_', '1P2_9_', 0]                       | ACCESS_CONNECTOR
+['1P2_9_', '1P0_0_', 0]                       | ACCESS_CONNECTOR
+['1P3_1_', '1P3_2_', 0]                       | PARKING_SPACE_LANE
+['1P3_3_', '1P3_4_', 0]                       | ACCESS_CONNECTOR
+['1P3_4_', '1P3_1_', 0]                       | ACCESS_CONNECTOR
+['1P3_5_', '1P3_6_', 0]                       | PARKING_SPACE_LANE
+['1P3_6_', '1P3_7_', 0]                       | ACCESS_CONNECTOR
+['1P3_6_', '1P3_8_', 0]                       | ACCESS_CONNECTOR
+['1P3_7_', '1P0_0_', 0]                       | ACCESS_CONNECTOR
+['1P3_8_', '->>>', 0]                         | ACCESS_CONNECTOR
+['1P4_0_', '1P4_1_', 0]                       | ACCESS_CONNECTOR
+['1P4_1_', '1P4_2_', 0]                       | PARKING_SPACE_LANE
+['1P4_4_', '1P4_1_', 0]                       | ACCESS_CONNECTOR
+['1P4_5_', '1P4_6_', 0]                       | PARKING_SPACE_LANE
+['1P4_6_', '1P0_0_', 0]                       | ACCESS_CONNECTOR
+['1P4_6_', '1P4_8_', 0]                       | ACCESS_CONNECTOR
+['1P4_8_', '1P4_9_', 0]                       | ACCESS_CONNECTOR
+['1P4_9_', '->>>', 0]                         | ACCESS_CONNECTOR
+
+========== VALIDATION ==========
+Total lanes: 48
+Unique lane IDs: 48
+Classification partition: PASSED
+
+========== REPORT SAVED ==========
+<PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_lane_classification_fine.json
+[OK] Output: metadrive_lane_classification_fine.json
+
+============================================================
+STAGE: 4/10 - Lanelet2 model construction
+============================================================
+[OK] Input: metadrive_lane_classification_fine.json
+========== LOAD CLASSIFICATION ==========
+Total lanes: 48
+
+========== BUILD PARKING AREAS ==========
+PARKING_1 | Source lanes: [['1P1_1_', '1P1_2_', 0], ['1P1_5_', '1P1_6_', 0]] | Geometry error: 0.000000 m
+PARKING_2 | Source lanes: [['1P2_1_', '1P2_2_', 0], ['1P2_5_', '1P2_6_', 0]] | Geometry error: 0.000000 m
+PARKING_3 | Source lanes: [['1P3_1_', '1P3_2_', 0], ['1P3_5_', '1P3_6_', 0]] | Geometry error: 0.000000 m
+PARKING_4 | Source lanes: [['1P4_1_', '1P4_2_', 0], ['1P4_5_', '1P4_6_', 0]] | Geometry error: 0.000000 m
+
+========== BUILD LANELET CANDIDATES ==========
+MAIN_ROAD: 8
+ACCESS_CONNECTOR: 32
+
+========== VALIDATION ==========
+Source lanes: 48
+Lanelet candidates: 40
+Parking areas: 4
+Parking source lanes: 8
+Partition: PASSED
+
+========== OUTPUT ==========
+<PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_lanelet2_model_fine.json
+[OK] Output: metadrive_lanelet2_model_fine.json
+
+============================================================
+STAGE: 5/10 - Lanelet2 topology mapping
+============================================================
+[OK] Input: metadrive_lanelet2_model_fine.json
+[OK] Input: metadrive_topology_report_fine.json
+
+========== TOPOLOGY MAPPING SUMMARY ==========
+Lanelet objects: 40
+Area objects: 4
+Mapped source IDs: 48
+
+========== RELATIONSHIP COUNTS ==========
+Lanelet -> Lanelet: 38
+Lanelet -> Area: 8
+Area -> Lanelet: 8
+Unmapped: 0
+
+========== AREA ACCESS SUMMARY ==========
+PARKING_1: 2 incoming, 2 outgoing
+PARKING_2: 2 incoming, 2 outgoing
+PARKING_3: 2 incoming, 2 outgoing
+PARKING_4: 2 incoming, 2 outgoing
+
+========== GEOMETRY-ONLY CANDIDATES ==========
+Preserved separately: 40
+Accepted into graph: 0
+
+========== VALIDATION ==========
+Source mapping: PASSED
+Edge partition: PASSED
+Area access mapping: PASSED
+Final routing validation: PENDING
+
+Output: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_lanelet2_topology_candidates_fine.json
+File size: 89574 bytes
+[OK] Output: metadrive_lanelet2_topology_candidates_fine.json
+
+============================================================
+STAGE: 6/10 - Lanelet2 OSM export
+============================================================
+[OK] Input: metadrive_lanelet2_model_fine.json
+[OK] Input: metadrive_lanelet2_topology_candidates_fine.json
+========== INPUT VALIDATION ==========
+Lanelets: 40
+Areas: 4
+Lanelet -> Lanelet: 38
+Lanelet -> Area: 8
+Area -> Lanelet: 8
+Unmapped edges: 0
+
+========== AUTHORITATIVE POINT IDENTITY ==========
+Lanelet -> Lanelet constraints: 38
+Lanelet -> Area constraints: 8
+Area -> Lanelet constraints: 8
+Area endpoint matches: 32
+Maximum Area endpoint match error: 8.881784197001252e-16
+
+========== LANELET CREATION ==========
+Created Lanelets: 40
+PARKING_1: points=323, clockwise=True, closed=True
+PARKING_2: points=323, clockwise=True, closed=True
+PARKING_3: points=323, clockwise=True, closed=True
+PARKING_4: points=323, clockwise=True, closed=True
+
+========== AREA CREATION ==========
+Created Areas: 4
+
+========== MAP BEFORE EXPORT ==========
+Lanelets: 40
+Areas: 4
+LineStrings: 84
+Points: 11172
+
+[PASS] OSM written: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_lanelet2_candidate_fine.osm
+File size: 1779184 bytes
+
+========== RELOADED MAP ==========
+Lanelets: 40
+Areas: 4
+LineStrings: 84
+Points: 11172
+
+========== SOURCE ID VALIDATION ==========
+Loaded source Lanelet IDs: 40
+Loaded source Area IDs: 4
+
+========== GEOMETRY ROUND-TRIP ==========
+Compared boundary points: 9992
+Maximum coordinate error: 7.758361690096784e-07 m
+
+========== ROUTING GRAPH ==========
+Validity errors: 0
+\n========== DUPLICATE GEOMETRY CORRELATION ==========
+Duplicate groups: 8
+Duplicate members: 16
+Extra edges in geometry-only candidates: 0
+Duplicate-explained extra edges: 0
+Unexplained extra edges: 0
+Extra edges outside geometry-only candidates: 0
+\n========== ROUTING EDGE COMPARISON ==========
+Expected Lanelet -> Lanelet edges: 38
+Actual following edges: 38
+Matched edges: 38
+Missing edges: 0
+Extra edges: 0
+\n========== FINAL CHECKS ==========
+[PASS] lanelet_count_matches_model
+[PASS] area_count_matches_model
+[PASS] source_lane_ids_preserved
+[PASS] source_area_ids_preserved
+[PASS] geometry_round_trip_error_below_1mm
+[PASS] routing_graph_no_validity_errors
+[PASS] all_authoritative_source_edges_matched
+[PASS] no_unexpected_following_edges
+[PASS] all_extra_edges_in_geometry_only_candidates
+[PASS] all_extra_edges_duplicate_correlated
+\nOSM OUTPUT: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_lanelet2_candidate_fine.osm
+VALIDATION REPORT: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_lanelet2_export_validation_fine.json
+FINAL STATUS: PASS
+[OK] Output: metadrive_lanelet2_candidate_fine.osm
+[OK] Output: metadrive_lanelet2_export_validation_fine.json
+[INFO] Stage 6 validation status: PASS
+[PASS] Stage 6 validation passed.
+
+============================================================
+STAGE: 7/10 - Authoritative topology manifest
+============================================================
+[OK] Input: metadrive_lanelet2_topology_candidates_fine.json
+========== AUTHORITATIVE TOPOLOGY ==========
+Lanelet -> Lanelet: 38
+Lanelet -> Area: 8
+Area -> Lanelet: 8
+Areas: 4
+All Area access checks: PASS
+[PASS] Manifest written: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/metadrive_lanelet2_authoritative_topology_fine.json
+File size: 38232 bytes
+[OK] Output: metadrive_lanelet2_authoritative_topology_fine.json
+
+============================================================
+STAGE: 8/10 - Authoritative topology validation
+============================================================
+[OK] Input: metadrive_lanelet2_topology_candidates_fine.json
+[OK] Input: metadrive_lanelet2_authoritative_topology_fine.json
+========== AUTHORITATIVE TOPOLOGY VALIDATION ==========
+[PASS] lanelet_to_lanelet_exact_match
+[PASS] lanelet_to_area_exact_match
+[PASS] area_to_lanelet_exact_match
+[PASS] lanelet_count_matches_source
+[PASS] area_count_matches_source
+[PASS] area_count_matches_access
+[PASS] PARKING_1_incoming_2
+[PASS] PARKING_1_outgoing_2
+[PASS] PARKING_2_incoming_2
+[PASS] PARKING_2_outgoing_2
+[PASS] PARKING_3_incoming_2
+[PASS] PARKING_3_outgoing_2
+[PASS] PARKING_4_incoming_2
+[PASS] PARKING_4_outgoing_2
+[PASS] lanelet_edges_match_source
+[PASS] lanelet_to_area_match_source
+[PASS] area_to_lanelet_match_source
+
+Total checks: 17
+Passed: 17
+Failed: 0
+
+FINAL STATUS: AUTHORITATIVE_TOPOLOGY_VALIDATED
+
+============================================================
+STAGE: 9/10 - Lanelet2 routing adapter
+============================================================
+[OK] Input: metadrive_lanelet2_candidate_fine.osm
+[OK] Input: metadrive_lanelet2_authoritative_topology_fine.json
+========== ADAPTER VALIDATION ==========
+OSM Lanelets: 40
+OSM Areas: 4
+Authoritative transitions: 38
+Raw RoutingGraph transitions: 38
+Excluded geometric transitions: 0
+Missing authoritative transitions: 0
+
+========== PARKING ACCESS ==========
+
+PARKING_1
+  Entries:
+    ["-1P0_0_", "1P1_1_", 0]
+    ["1P1_4_", "1P1_1_", 0]
+  Exits:
+    ["1P1_6_", "1P1_7_", 0]
+    ["1P1_6_", "1P1_8_", 0]
+
+PARKING_2
+  Entries:
+    ["1P2_0_", "1P2_1_", 0]
+    ["1P2_4_", "1P2_1_", 0]
+  Exits:
+    ["1P2_6_", "->>>", 0]
+    ["1P2_6_", "1P2_8_", 0]
+
+PARKING_3
+  Entries:
+    ["1P3_4_", "1P3_1_", 0]
+    [">>>", "1P3_1_", 0]
+  Exits:
+    ["1P3_6_", "1P3_7_", 0]
+    ["1P3_6_", "1P3_8_", 0]
+
+PARKING_4
+  Entries:
+    ["1P4_0_", "1P4_1_", 0]
+    ["1P4_4_", "1P4_1_", 0]
+  Exits:
+    ["1P4_6_", "1P0_0_", 0]
+    ["1P4_6_", "1P4_8_", 0]
+
+========== VALIDATION CHECKS ==========
+[PASS] lanelet_count_matches_manifest
+[PASS] authoritative_edges_match_manifest
+[PASS] no_missing_authoritative_edges
+[PASS] raw_edges_partitioned
+[PASS] parking_area_count_matches_manifest
+[PASS] parking_area_ids_match_manifest
+[PASS] two_entries_and_exits_per_area
+
+FINAL STATUS: ADAPTER_VALIDATED
+
+============================================================
+STAGE: 10/10 - BFS routing validation
+============================================================
+[OK] Input: metadrive_lanelet2_candidate_fine.osm
+[OK] Input: metadrive_lanelet2_authoritative_topology_fine.json
+========== GRAPH STATISTICS ==========
+Nodes: 40
+Edges: 38
+
+========== VALID ROUTE TEST ==========
+Start: ["-1P0_0_", "->>>", 0]
+Goal:  ["->>>", "->>", 0]
+Route:
+  0: ["-1P0_0_", "->>>", 0]
+  1: ["->>>", "->>", 0]
+
+========== ROUTE WHITELIST CHECK ==========
+Route transitions: 1
+Invalid transitions: 0
+
+========== EXCLUDED EDGE TEST ==========
+Excluded geometric edges: 0
+Incorrectly accepted: 0
+
+========== ALL EDGE TEST ==========
+Authoritative edges: 38
+Failed direct routes: 0
+
+========== FINAL CHECKS ==========
+[PASS] node_count_matches_adapter
+[PASS] edge_count_matches_authoritative_graph
+[PASS] valid_route_found
+[PASS] route_uses_only_authoritative_edges
+[PASS] excluded_edges_not_accepted
+[PASS] all_authoritative_edges_routable
+
+FINAL STATUS: BFS_ROUTING_PASSED
+
+Output directory:
+<PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01
+
+Generated artifacts:
+[OK] Output: metadrive_geometry_fine.json
+[OK] Output: metadrive_topology_report_fine.json
+[OK] Output: metadrive_lane_classification_fine.json
+[OK] Output: metadrive_lanelet2_model_fine.json
+[OK] Output: metadrive_lanelet2_topology_candidates_fine.json
+[OK] Output: metadrive_lanelet2_candidate_fine.osm
+[OK] Output: metadrive_lanelet2_export_validation_fine.json
+[OK] Output: metadrive_lanelet2_authoritative_topology_fine.json
+
+============================================================
+             PIPELINE EXECUTION COMPLETED
+============================================================
+[INFO] All 10 stages returned exit code 0.
+[INFO] Pipeline validation status: PASS
+[PASS] All expected artifacts exist.
+[PASS] Pipeline completed; all validations passed.
+Log: <PHASE6_WORKSPACE>/P6_1_7_E2E_M00_01/pipeline.log

@@ -1,0 +1,167 @@
+<?xml version="1.0"?>
+<osm version="0.6" upload="false" generator="lanelet2">
+  <node id="10000" visible="true" version="1" lat="0.00001582647" lon="0">
+    <tag k="ele" v="0.00000024196" />
+  </node>
+  <node id="10001" visible="true" version="1" lat="0.00001582647" lon="0.00037280084">
+    <tag k="ele" v="0.0001352541" />
+  </node>
+  <node id="10002" visible="true" version="1" lat="-0.00001582647" lon="0">
+    <tag k="ele" v="0.00000024196" />
+  </node>
+  <node id="10003" visible="true" version="1" lat="-0.00001582647" lon="0.00037280084">
+    <tag k="ele" v="0.0001352541" />
+  </node>
+  <node id="10004" visible="true" version="1" lat="0.00001582647" lon="0.00037280084">
+    <tag k="ele" v="0.0001352541" />
+  </node>
+  <node id="10005" visible="true" version="1" lat="0.00001582647" lon="0">
+    <tag k="ele" v="0.00000024196" />
+  </node>
+  <node id="10006" visible="true" version="1" lat="0.0000474794" lon="0.00037280084">
+    <tag k="ele" v="0.00013718698" />
+  </node>
+  <node id="10007" visible="true" version="1" lat="0.0000474794" lon="0">
+    <tag k="ele" v="0.00000217484" />
+  </node>
+  <node id="10008" visible="true" version="1" lat="0.00006782771" lon="0.00032114771">
+    <tag k="ele" v="0.00010463056" />
+  </node>
+  <node id="10009" visible="true" version="1" lat="0.00006782771" lon="0.00035258875">
+    <tag k="ele" v="0.0001252085" />
+  </node>
+  <node id="10010" visible="true" version="1" lat="0.00014017727" lon="0.00035258875">
+    <tag k="ele" v="0.00013972897" />
+  </node>
+  <node id="10011" visible="true" version="1" lat="0.00014017727" lon="0.00032114771">
+    <tag k="ele" v="0.00011915244" />
+  </node>
+  <node id="10012" visible="true" version="1" lat="0.00006782771" lon="0.00028970668">
+    <tag k="ele" v="0.00008597424" />
+  </node>
+  <node id="10013" visible="true" version="1" lat="0.00006782771" lon="0.00032114771">
+    <tag k="ele" v="0.00010463056" />
+  </node>
+  <node id="10014" visible="true" version="1" lat="0.00014017727" lon="0.00032114771">
+    <tag k="ele" v="0.00011915244" />
+  </node>
+  <node id="10015" visible="true" version="1" lat="0.00014017727" lon="0.00028970668">
+    <tag k="ele" v="0.00010049471" />
+  </node>
+  <node id="10016" visible="true" version="1" lat="-0.00010852434" lon="0.00028970668">
+    <tag k="ele" v="0.00009289826" />
+  </node>
+  <node id="10017" visible="true" version="1" lat="-0.00010852434" lon="0.00032114771">
+    <tag k="ele" v="0.00011155599" />
+  </node>
+  <node id="10018" visible="true" version="1" lat="-0.00003617478" lon="0.00032114771">
+    <tag k="ele" v="0.00010145482" />
+  </node>
+  <node id="10019" visible="true" version="1" lat="-0.00003617478" lon="0.00028970668">
+    <tag k="ele" v="0.00008279709" />
+  </node>
+  <node id="10020" visible="true" version="1" lat="-0.00010852434" lon="0.00032114771">
+    <tag k="ele" v="0.00011155599" />
+  </node>
+  <node id="10021" visible="true" version="1" lat="-0.00010852434" lon="0.00035258875">
+    <tag k="ele" v="0.00013213393" />
+  </node>
+  <node id="10022" visible="true" version="1" lat="-0.00003617478" lon="0.00035258875">
+    <tag k="ele" v="0.00012203206" />
+  </node>
+  <node id="10023" visible="true" version="1" lat="-0.00003617478" lon="0.00032114771">
+    <tag k="ele" v="0.00010145482" />
+  </node>
+  <way id="1101" visible="true" version="1">
+    <nd ref="10000" />
+    <nd ref="10001" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="1102" visible="true" version="1">
+    <nd ref="10002" />
+    <nd ref="10003" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="1201" visible="true" version="1">
+    <nd ref="10004" />
+    <nd ref="10005" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="1202" visible="true" version="1">
+    <nd ref="10006" />
+    <nd ref="10007" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="2101" visible="true" version="1">
+    <nd ref="10008" />
+    <nd ref="10009" />
+    <nd ref="10010" />
+    <nd ref="10011" />
+    <nd ref="10008" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="2102" visible="true" version="1">
+    <nd ref="10012" />
+    <nd ref="10013" />
+    <nd ref="10014" />
+    <nd ref="10015" />
+    <nd ref="10012" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="2103" visible="true" version="1">
+    <nd ref="10016" />
+    <nd ref="10017" />
+    <nd ref="10018" />
+    <nd ref="10019" />
+    <nd ref="10016" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="2104" visible="true" version="1">
+    <nd ref="10020" />
+    <nd ref="10021" />
+    <nd ref="10022" />
+    <nd ref="10023" />
+    <nd ref="10020" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <relation id="1001" visible="true" version="1">
+    <member type="way" ref="1101" role="left" />
+    <member type="way" ref="1102" role="right" />
+    <tag k="location" v="urban" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="1002" visible="true" version="1">
+    <member type="way" ref="1201" role="left" />
+    <member type="way" ref="1202" role="right" />
+    <tag k="location" v="urban" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="2001" visible="true" version="1">
+    <member type="way" ref="2101" role="outer" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="parking_space" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="2002" visible="true" version="1">
+    <member type="way" ref="2102" role="outer" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="parking_space" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="2003" visible="true" version="1">
+    <member type="way" ref="2103" role="outer" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="parking_space" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="2004" visible="true" version="1">
+    <member type="way" ref="2104" role="outer" />
+    <tag k="location" v="urban" />
+    <tag k="subtype" v="parking_space" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+</osm>

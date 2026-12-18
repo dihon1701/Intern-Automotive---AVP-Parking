@@ -1,0 +1,223 @@
+diff --git a/metadrive/component/pgblock/parking_lot.py b/metadrive/component/pgblock/parking_lot.py
+index d6863b1c..cc3057b3 100644
+--- a/metadrive/component/pgblock/parking_lot.py
++++ b/metadrive/component/pgblock/parking_lot.py
+@@ -163,7 +163,7 @@ class ParkingLot(PGBlock):
+ 
+         straight_road = Road(self.road_node(part_idx, 1), self.road_node(part_idx, 2))
+         self.dest_roads.append(straight_road)
+-        no_cross = no_cross and CreateRoadFrom(
++        straight_no_cross = CreateRoadFrom(
+             straight,
+             self.positive_lane_num,
+             straight_road,
+@@ -175,6 +175,7 @@ class ParkingLot(PGBlock):
+             center_line_color=PGLineColor.GREY,
+             ignore_intersection_checking=self.ignore_intersection_checking
+         )
++        no_cross = no_cross and straight_no_cross
+ 
+         # lane into parking space and parking space, 2
+         neg_road: Road = out_socket.negative_road
+@@ -273,7 +274,7 @@ class ParkingLot(PGBlock):
+ 
+         if dist_to_out > 1e-3:
+             out_straight_road = Road(self.road_node(part_idx, 7), out_socket.positive_road.start_node)
+-            no_cross = no_cross and CreateRoadFrom(
++            out_straight_no_cross = CreateRoadFrom(
+                 straight,
+                 self.positive_lane_num,
+                 out_straight_road,
+@@ -284,6 +285,7 @@ class ParkingLot(PGBlock):
+                 side_lane_line_type=PGLineType.NONE,
+                 ignore_intersection_checking=self.ignore_intersection_checking
+             )
++            no_cross = no_cross and out_straight_no_cross
+         # out part 2
+         extend_lane = ExtendStraightLane(parking_lane, self.lane_width, [PGLineType.NONE, PGLineType.NONE])
+         CreateRoadFrom(
+diff --git a/metadrive/component/vehicle/base_vehicle.py b/metadrive/component/vehicle/base_vehicle.py
+index ca06d6a9..9fe9f6b8 100644
+--- a/metadrive/component/vehicle/base_vehicle.py
++++ b/metadrive/component/vehicle/base_vehicle.py
+@@ -165,6 +165,7 @@ class BaseVehicle(BaseObject, BaseVehicleState):
+ 
+         # state info
+         self.throttle_brake = 0.0
++        self.manual_brake = 0.0
+         self.steering = 0
+         self.last_current_action = deque([(0.0, 0.0), (0.0, 0.0)], maxlen=2)
+         self.last_position = (0, 0)
+@@ -375,6 +376,7 @@ class BaseVehicle(BaseObject, BaseVehicleState):
+ 
+         # other info
+         self.throttle_brake = 0.0
++        self.manual_brake = 0.0
+         self.steering = 0
+         self.last_current_action = deque([(0.0, 0.0), (0.0, 0.0)], maxlen=2)
+         self.last_position = self.spawn_place
+@@ -477,7 +479,14 @@ class BaseVehicle(BaseObject, BaseVehicleState):
+         self.steering = steering
+         self.system.setSteeringValue(self.steering * self.max_steering, 0)
+         self.system.setSteeringValue(self.steering * self.max_steering, 1)
+-        self._apply_throttle_brake(action[1])
++
++        if self.manual_brake > 0.0:
++            brake_force = self.manual_brake * self.config["max_brake_force"]
++            for wheel_index in range(4):
++                self.system.applyEngineForce(0.0, wheel_index)
++                self.system.setBrake(brake_force, wheel_index)
++        else:
++            self._apply_throttle_brake(action[1])
+ 
+     def _set_incremental_action(self, action: np.ndarray):
+         if action is None:
+diff --git a/metadrive/engine/core/manual_controller.py b/metadrive/engine/core/manual_controller.py
+index 6d32bff3..0c3443e1 100644
+--- a/metadrive/engine/core/manual_controller.py
++++ b/metadrive/engine/core/manual_controller.py
+@@ -50,39 +50,52 @@ class KeyboardController(Controller):
+         else:
+             self.inputs = InputState()
+             self.inputs.watchWithModifiers('forward', 'w')
+-            self.inputs.watchWithModifiers('reverse', 's')
++            self.inputs.watchWithModifiers('brake', 's')
++            self.inputs.watchWithModifiers('gear_toggle', 'r')
+             self.inputs.watchWithModifiers('turnLeft', 'a')
+             self.inputs.watchWithModifiers('turnRight', 'd')
+             self.inputs.watchWithModifiers('takeover', 'space')
+         self.steering = 0.
+-        self.throttle_brake = 0.
++        self.throttle_brake = 0.0
++        self.gear = "D"
++        self.last_r_pressed = False
+         self.takeover = False
+         self.np_random = np.random.RandomState(None)
+ 
+     def process_input(self, vehicle):
++        # Read keyboard inputs
+         if not self.pygame_control:
+-            left_key_pressed = right_key_pressed = up_key_pressed = down_key_pressed = False
+-            if self.inputs.isSet('turnLeft'):
+-                left_key_pressed = True
+-            if self.inputs.isSet('turnRight'):
+-                right_key_pressed = True
+-            if self.inputs.isSet('forward'):
+-                up_key_pressed = True
+-            if self.inputs.isSet('reverse'):
+-                down_key_pressed = True
+-            if self.inputs.isSet('takeover'):
+-                self.takeover = True
+-            else:
+-                self.takeover = False
++            left_key_pressed = self.inputs.isSet('turnLeft')
++            right_key_pressed = self.inputs.isSet('turnRight')
++            up_key_pressed = self.inputs.isSet('forward')
++            brake_key_pressed = self.inputs.isSet('brake')
++            r_pressed = self.inputs.isSet('gear_toggle')
++            if r_pressed:
++                print("[DEBUG] R key detected")
++            if r_pressed and not self.last_r_pressed:
++                print("[DEBUG] R key rising edge detected")
++            self.takeover = self.inputs.isSet('takeover')
++
+         else:
+             key_press = pygame.key.get_pressed()
+             left_key_pressed = key_press[pygame.K_a]
+             right_key_pressed = key_press[pygame.K_d]
+             up_key_pressed = key_press[pygame.K_w]
+-            down_key_pressed = key_press[pygame.K_s]
+-            # TODO: We haven't implement takeover event when using Pygame renderer.
++            brake_key_pressed = key_press[pygame.K_s]
++            r_pressed = key_press[pygame.K_r]
++
++        # Gear selection: toggle D <-> R on R key press
++        if r_pressed and not self.last_r_pressed:
++            if abs(vehicle.speed_km_h) < 1.0:
++                self.gear = "R" if self.gear == "D" else "D"
++                self.throttle_brake = 0.0
++                print(f"Gear changed to: {self.gear}")
++            else:
++                print("Cannot change gear: vehicle must be nearly stationary.")
+ 
+-        # If no left or right is pressed, steering decays to the center.
++        self.last_r_pressed = r_pressed
++
++        # Steering: preserve original A/D behavior
+         if not (left_key_pressed or right_key_pressed):
+             if self.steering > 0.:
+                 self.steering -= self.STEERING_DECAY
+@@ -91,38 +104,41 @@ class KeyboardController(Controller):
+                 self.steering += self.STEERING_DECAY
+                 self.steering = min(0., self.steering)
+         elif left_key_pressed:
+-            if self.steering >= 0.0:  # If left is pressed and steering is in left, increment the steering a little bit.
++            if self.steering >= 0.0:
+                 self.steering += self.STEERING_INCREMENT
+-            else:  # If left is pressed but steering is in right, steering back to left side a little faster.
++            else:
+                 self.steering += self.STEERING_INCREMENT_WHEN_INVERSE_DIRECTION
+         elif right_key_pressed:
+-            if self.steering <= 0.:  # If right is pressed and steering is in right, increment the steering a little
++            if self.steering <= 0.:
+                 self.steering -= self.STEERING_INCREMENT
+-            else:  # If right is pressed but steering is in left, steering back to right side a little faster.
++            else:
+                 self.steering -= self.STEERING_INCREMENT_WHEN_INVERSE_DIRECTION
+ 
+-        # If no up or down is pressed, throttle decays to the center.
+-        if not (up_key_pressed or down_key_pressed):
+-            if self.throttle_brake > 0.:
+-                self.throttle_brake -= self.THROTTLE_DECAY
+-                self.throttle_brake = max(self.throttle_brake, 0.)
+-            elif self.throttle_brake < 0.:
+-                self.throttle_brake += self.BRAKE_DECAY
+-                self.throttle_brake = min(0., self.throttle_brake)
++        # Accelerator and brake are independent
++        vehicle.manual_brake = 0.0
++
++        if brake_key_pressed:
++            self.throttle_brake = 0.0
++            vehicle.manual_brake = 1.0
++
+         elif up_key_pressed:
+-            self.throttle_brake = max(self.throttle_brake, 0.)
+             self.throttle_brake += self.THROTTLE_INCREMENT
+-        elif down_key_pressed:
+-            self.throttle_brake = min(self.throttle_brake, 0.)
+-            self.throttle_brake -= self.BRAKE_INCREMENT
++            self.throttle_brake = min(self.throttle_brake, 1.0)
++
++        else:
++            self.throttle_brake -= self.THROTTLE_DECAY
++            self.throttle_brake = max(self.throttle_brake, 0.0)
++
++        # Apply selected gear to accelerator
++        action_throttle = self.throttle_brake
++        if self.gear == "R":
++            action_throttle = -action_throttle
+ 
+         rand = self.np_random.rand() / 10000
+         self.steering += rand
+-
+-        self.throttle_brake = min(max(-1., self.throttle_brake), 1.)
+         self.steering = min(max(-1., self.steering), 1.)
+ 
+-        return np.array([self.steering, self.throttle_brake], dtype=np.float64)
++        return np.array([self.steering, action_throttle], dtype=np.float64)
+ 
+     def process_others(self, takeover_callback=None):
+         """This function allows the outer loop to call callback if some signal is received by the controller."""
+diff --git a/metadrive/envs/base_env.py b/metadrive/envs/base_env.py
+index caafa54d..a82ee646 100644
+--- a/metadrive/envs/base_env.py
++++ b/metadrive/envs/base_env.py
+@@ -771,7 +771,7 @@ class BaseEnv(gym.Env):
+         """
+         Engine setting after launching
+         """
+-        self.engine.accept("r", self.reset)
++        self.engine.accept("f5", self.reset)
+         self.engine.accept("c", self.capture)
+         self.engine.accept("p", self.stop)
+         self.engine.accept("b", self.switch_to_top_down_view)

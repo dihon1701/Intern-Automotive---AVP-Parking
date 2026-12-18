@@ -1,0 +1,285 @@
+{
+  "metadata": {
+    "schema_version": 1,
+    "osm_file": "<PHASE6_WORKSPACE>/P6_1_6_M01_identity_test/metadrive_lanelet2_candidate_fine.osm",
+    "model_file": "<PHASE6_WORKSPACE>/P6_1_6_M01_identity_test/metadrive_lanelet2_model_fine.json",
+    "topology_file": "<PHASE6_WORKSPACE>/P6_1_6_M01_identity_test/metadrive_lanelet2_topology_candidates_fine.json",
+    "duplicate_geometry_tolerance_m": 1e-06
+  },
+  "status": "PASS",
+  "summary": {
+    "lanelet_count": 80,
+    "area_count": 8,
+    "expected_lanelet_to_lanelet_edges": 78,
+    "actual_following_edges": 78,
+    "matched_edges": 78,
+    "missing_edges": 0,
+    "extra_edges": 0,
+    "geometry_only_lanelet_candidates": 72,
+    "extra_edges_in_geometry_only_candidates": 0,
+    "duplicate_group_count": 20,
+    "duplicate_member_count": 40,
+    "duplicate_explained_extra_edges": 0,
+    "unexplained_extra_edges": 0,
+    "extra_edges_outside_geometry_only": 0,
+    "geometry_point_count": 21384,
+    "max_geometry_error_m": 7.784315881948137e-07,
+    "routing_graph_validity_errors": 0
+  },
+  "checks": {
+    "lanelet_count_matches_model": true,
+    "area_count_matches_model": true,
+    "source_lane_ids_preserved": true,
+    "source_area_ids_preserved": true,
+    "geometry_round_trip_error_below_1mm": true,
+    "routing_graph_no_validity_errors": true,
+    "all_authoritative_source_edges_matched": true,
+    "no_unexpected_following_edges": true,
+    "all_extra_edges_in_geometry_only_candidates": true,
+    "all_extra_edges_duplicate_correlated": true
+  },
+  "duplicate_groups": [
+    [
+      [
+        "-1P0_0_",
+        "1P2_0_",
+        0
+      ],
+      [
+        "-1P0_0_",
+        "1P7_3_",
+        0
+      ]
+    ],
+    [
+      [
+        "-1P0_0_",
+        "1P3_0_",
+        0
+      ],
+      [
+        "-1P0_0_",
+        "1P6_3_",
+        0
+      ]
+    ],
+    [
+      [
+        "-1P0_0_",
+        "1P4_0_",
+        0
+      ],
+      [
+        "-1P0_0_",
+        "1P5_3_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P1_4_",
+        "1P1_1_",
+        0
+      ],
+      [
+        "1P1_6_",
+        "1P1_8_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P1_7_",
+        "->>>",
+        0
+      ],
+      [
+        "1P8_9_",
+        "->>>",
+        0
+      ]
+    ],
+    [
+      [
+        "1P2_4_",
+        "1P2_1_",
+        0
+      ],
+      [
+        "1P2_6_",
+        "1P2_8_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P2_7_",
+        "->>>",
+        0
+      ],
+      [
+        "1P7_9_",
+        "->>>",
+        0
+      ]
+    ],
+    [
+      [
+        "1P2_9_",
+        "1P0_0_",
+        0
+      ],
+      [
+        "1P7_7_",
+        "1P0_0_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P3_4_",
+        "1P3_1_",
+        0
+      ],
+      [
+        "1P3_6_",
+        "1P3_8_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P3_7_",
+        "->>>",
+        0
+      ],
+      [
+        "1P6_9_",
+        "->>>",
+        0
+      ]
+    ],
+    [
+      [
+        "1P3_9_",
+        "1P0_0_",
+        0
+      ],
+      [
+        "1P6_7_",
+        "1P0_0_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P4_4_",
+        "1P4_1_",
+        0
+      ],
+      [
+        "1P4_6_",
+        "1P4_8_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P4_9_",
+        "1P0_0_",
+        0
+      ],
+      [
+        "1P5_7_",
+        "1P0_0_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P5_4_",
+        "1P5_1_",
+        0
+      ],
+      [
+        "1P5_6_",
+        "1P5_8_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P6_4_",
+        "1P6_1_",
+        0
+      ],
+      [
+        "1P6_6_",
+        "1P6_8_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P7_4_",
+        "1P7_1_",
+        0
+      ],
+      [
+        "1P7_6_",
+        "1P7_8_",
+        0
+      ]
+    ],
+    [
+      [
+        "1P8_4_",
+        "1P8_1_",
+        0
+      ],
+      [
+        "1P8_6_",
+        "1P8_8_",
+        0
+      ]
+    ],
+    [
+      [
+        ">>>",
+        "1P1_3_",
+        0
+      ],
+      [
+        ">>>",
+        "1P8_0_",
+        0
+      ]
+    ],
+    [
+      [
+        ">>>",
+        "1P2_3_",
+        0
+      ],
+      [
+        ">>>",
+        "1P7_0_",
+        0
+      ]
+    ],
+    [
+      [
+        ">>>",
+        "1P3_3_",
+        0
+      ],
+      [
+        ">>>",
+        "1P6_0_",
+        0
+      ]
+    ]
+  ],
+  "extra_edge_details": [],
+  "missing_edges": []
+}
