@@ -1,0 +1,1 @@
+<library path="vehicle_state_panel"><class name="avp_rviz_plugins/VehicleStatePanel" type="avp_rviz_plugins::VehicleStatePanel" base_class_type="rviz_common::Panel"><description>AVP simulated vehicle telemetry</description></class></library>

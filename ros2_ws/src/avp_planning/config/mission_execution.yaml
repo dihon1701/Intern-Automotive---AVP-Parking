@@ -1,0 +1,8 @@
+# Mission lifecycle and publication constraints.
+
+overall_timeout_sec: 15.0
+
+start_position_drift_tolerance_m: 0.05
+
+# 1 degree.
+start_yaw_drift_tolerance_rad: 0.017453292519943295

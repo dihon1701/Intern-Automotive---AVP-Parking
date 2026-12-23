@@ -1,0 +1,22 @@
+# AVP vehicle geometry.
+# Length units: meters.
+# Steering angle: radians.
+# Pose reference: rear axle center.
+
+reference_point: rear_axle_center
+
+wheel_radius: 0.383
+wheel_width: 0.235
+wheel_base: 2.79
+wheel_tread: 1.64
+
+front_overhang: 1.0
+rear_overhang: 1.1
+left_overhang: 0.128
+right_overhang: 0.128
+
+vehicle_height: 2.5
+max_steer_angle: 0.70
+
+# Collision footprint expansion on each side.
+safety_margin: 0.10

@@ -1,0 +1,816 @@
+<?xml version="1.0"?>
+<osm version="0.6" upload="false" generator="lanelet2">
+  <node id="10000" visible="true" version="1" lat="0.00009043695" lon="0">
+    <tag k="ele" v="0.00000789327" />
+  </node>
+  <node id="10001" visible="true" version="1" lat="0.00009043695" lon="0.00007186522">
+    <tag k="ele" v="0.00001291115" />
+  </node>
+  <node id="10002" visible="true" version="1" lat="0.00005426217" lon="0">
+    <tag k="ele" v="0.00000284164" />
+  </node>
+  <node id="10003" visible="true" version="1" lat="0.00005426217" lon="0.00007186522">
+    <tag k="ele" v="0.00000785951" />
+  </node>
+  <node id="10004" visible="true" version="1" lat="0.00012661173" lon="0.00007186522">
+    <tag k="ele" v="0.0000204858" />
+  </node>
+  <node id="10005" visible="true" version="1" lat="0.00012661173" lon="0">
+    <tag k="ele" v="0.00001546792" />
+  </node>
+  <node id="10006" visible="true" version="1" lat="0.00007234956" lon="0">
+    <tag k="ele" v="0.00000505094" />
+  </node>
+  <node id="10007" visible="true" version="1" lat="0.00007234956" lon="0.00007186522">
+    <tag k="ele" v="0.00001006881" />
+  </node>
+  <node id="10008" visible="true" version="1" lat="0.00010852434" lon="0.00007186522">
+    <tag k="ele" v="0.00001638231" />
+  </node>
+  <node id="10009" visible="true" version="1" lat="0.00010852434" lon="0">
+    <tag k="ele" v="0.00001136443" />
+  </node>
+  <node id="10010" visible="true" version="1" lat="0.00009043695" lon="0.00012576414">
+    <tag k="ele" v="0.0000232578" />
+  </node>
+  <node id="10011" visible="true" version="1" lat="0.00005426217" lon="0.00012576414">
+    <tag k="ele" v="0.00001820616" />
+  </node>
+  <node id="10012" visible="true" version="1" lat="0.00012661173" lon="0.00012576414">
+    <tag k="ele" v="0.00003083245" />
+  </node>
+  <node id="10013" visible="true" version="1" lat="0.00007234956" lon="0.00012576414">
+    <tag k="ele" v="0.00002041687" />
+  </node>
+  <node id="10014" visible="true" version="1" lat="0.00010852434" lon="0.00012576414">
+    <tag k="ele" v="0.00002672896" />
+  </node>
+  <node id="10015" visible="true" version="1" lat="0.00009043695" lon="0.00017966306">
+    <tag k="ele" v="0.00003925044" />
+  </node>
+  <node id="10016" visible="true" version="1" lat="0.00005426217" lon="0.00017966306">
+    <tag k="ele" v="0.0000341981" />
+  </node>
+  <node id="10017" visible="true" version="1" lat="0.00012661173" lon="0.00017966306">
+    <tag k="ele" v="0.00004682508" />
+  </node>
+  <node id="10018" visible="true" version="1" lat="0.00007234956" lon="0.00017966306">
+    <tag k="ele" v="0.00003640951" />
+  </node>
+  <node id="10019" visible="true" version="1" lat="0.00010852434" lon="0.00017966306">
+    <tag k="ele" v="0.00004272159" />
+  </node>
+  <node id="10020" visible="true" version="1" lat="0.00009043695" lon="0.00023356197">
+    <tag k="ele" v="0.00006088555" />
+  </node>
+  <node id="10021" visible="true" version="1" lat="0.00005426217" lon="0.00023356197">
+    <tag k="ele" v="0.00005583391" />
+  </node>
+  <node id="10022" visible="true" version="1" lat="0.00012661173" lon="0.00023356197">
+    <tag k="ele" v="0.0000684609" />
+  </node>
+  <node id="10023" visible="true" version="1" lat="0.00007234956" lon="0.00023356197">
+    <tag k="ele" v="0.00005804392" />
+  </node>
+  <node id="10024" visible="true" version="1" lat="0.00010852434" lon="0.00023356197">
+    <tag k="ele" v="0.00006435741" />
+  </node>
+  <node id="10025" visible="true" version="1" lat="0.00009043695" lon="0.0003054272">
+    <tag k="ele" v="0.00009851541" />
+  </node>
+  <node id="10026" visible="true" version="1" lat="0.00005426217" lon="0.0003054272">
+    <tag k="ele" v="0.00009346377" />
+  </node>
+  <node id="10027" visible="true" version="1" lat="0.00012661173" lon="0.0003054272">
+    <tag k="ele" v="0.00010609006" />
+  </node>
+  <node id="10028" visible="true" version="1" lat="0.00007234956" lon="0.0003054272">
+    <tag k="ele" v="0.00009567448" />
+  </node>
+  <node id="10029" visible="true" version="1" lat="0.00010852434" lon="0.0003054272">
+    <tag k="ele" v="0.00010198657" />
+  </node>
+  <node id="10030" visible="true" version="1" lat="0.0001808739" lon="0.00007186522">
+    <tag k="ele" v="0.00003658676" />
+  </node>
+  <node id="10031" visible="true" version="1" lat="0.0001808739" lon="0.00009881468">
+    <tag k="ele" v="0.0000410553" />
+  </node>
+  <node id="10032" visible="true" version="1" lat="0.00012661173" lon="0.00009881468">
+    <tag k="ele" v="0.00002495364" />
+  </node>
+  <node id="10033" visible="true" version="1" lat="0.0001808739" lon="0.00012576414">
+    <tag k="ele" v="0.00004693411" />
+  </node>
+  <node id="10034" visible="true" version="1" lat="0.0001808739" lon="0.0001527136">
+    <tag k="ele" v="0.00005422459" />
+  </node>
+  <node id="10035" visible="true" version="1" lat="0.00012661173" lon="0.0001527136">
+    <tag k="ele" v="0.00003812363" />
+  </node>
+  <node id="10036" visible="true" version="1" lat="0.0001808739" lon="0.00017966306">
+    <tag k="ele" v="0.00006292604" />
+  </node>
+  <node id="10037" visible="true" version="1" lat="0.0001808739" lon="0.00020661252">
+    <tag k="ele" v="0.00007303917" />
+  </node>
+  <node id="10038" visible="true" version="1" lat="0.00012661173" lon="0.00020661252">
+    <tag k="ele" v="0.00005693821" />
+  </node>
+  <node id="10039" visible="true" version="1" lat="0.0001808739" lon="0.00023356197">
+    <tag k="ele" v="0.00008456186" />
+  </node>
+  <node id="10040" visible="true" version="1" lat="0" lon="0.00007186522">
+    <tag k="ele" v="0.00000501788" />
+  </node>
+  <node id="10041" visible="true" version="1" lat="0.00005426217" lon="0.00009881468">
+    <tag k="ele" v="0.00001232735" />
+  </node>
+  <node id="10042" visible="true" version="1" lat="0" lon="0.00009881468">
+    <tag k="ele" v="0.00000948572" />
+  </node>
+  <node id="10043" visible="true" version="1" lat="0" lon="0.00012576414">
+    <tag k="ele" v="0.00001536452" />
+  </node>
+  <node id="10044" visible="true" version="1" lat="0.00005426217" lon="0.0001527136">
+    <tag k="ele" v="0.00002549735" />
+  </node>
+  <node id="10045" visible="true" version="1" lat="0" lon="0.0001527136">
+    <tag k="ele" v="0.00002265571" />
+  </node>
+  <node id="10046" visible="true" version="1" lat="0" lon="0.00017966306">
+    <tag k="ele" v="0.00003135646" />
+  </node>
+  <node id="10047" visible="true" version="1" lat="0.00005426217" lon="0.00020661252">
+    <tag k="ele" v="0.00004431193" />
+  </node>
+  <node id="10048" visible="true" version="1" lat="0" lon="0.00020661252">
+    <tag k="ele" v="0.00004147029" />
+  </node>
+  <node id="10049" visible="true" version="1" lat="0" lon="0.00023356197">
+    <tag k="ele" v="0.00005299228" />
+  </node>
+  <node id="10050" visible="true" version="1" lat="0" lon="0" />
+  <node id="10051" visible="true" version="1" lat="0.0001808739" lon="0">
+    <tag k="ele" v="0.00003156888" />
+  </node>
+  <node id="10052" visible="true" version="1" lat="0.0001808739" lon="0.0003054272">
+    <tag k="ele" v="0.00012219102" />
+  </node>
+  <node id="10053" visible="true" version="1" lat="0" lon="0.0003054272">
+    <tag k="ele" v="0.00009062144" />
+  </node>
+  <way id="20000" visible="true" version="1">
+    <nd ref="10000" />
+    <nd ref="10001" />
+    <tag k="subtype" v="solid" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="20001" visible="true" version="1">
+    <nd ref="10002" />
+    <nd ref="10003" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20002" visible="true" version="1">
+    <nd ref="10004" />
+    <nd ref="10005" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20003" visible="true" version="1">
+    <nd ref="10006" />
+    <nd ref="10007" />
+  </way>
+  <way id="20004" visible="true" version="1">
+    <nd ref="10008" />
+    <nd ref="10009" />
+  </way>
+  <way id="20005" visible="true" version="1">
+    <nd ref="10001" />
+    <nd ref="10010" />
+    <tag k="subtype" v="solid" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="20006" visible="true" version="1">
+    <nd ref="10003" />
+    <nd ref="10011" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20007" visible="true" version="1">
+    <nd ref="10012" />
+    <nd ref="10004" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20008" visible="true" version="1">
+    <nd ref="10007" />
+    <nd ref="10013" />
+  </way>
+  <way id="20009" visible="true" version="1">
+    <nd ref="10014" />
+    <nd ref="10008" />
+  </way>
+  <way id="20010" visible="true" version="1">
+    <nd ref="10010" />
+    <nd ref="10015" />
+    <tag k="subtype" v="solid" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="20011" visible="true" version="1">
+    <nd ref="10011" />
+    <nd ref="10016" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20012" visible="true" version="1">
+    <nd ref="10017" />
+    <nd ref="10012" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20013" visible="true" version="1">
+    <nd ref="10013" />
+    <nd ref="10018" />
+  </way>
+  <way id="20014" visible="true" version="1">
+    <nd ref="10019" />
+    <nd ref="10014" />
+  </way>
+  <way id="20015" visible="true" version="1">
+    <nd ref="10015" />
+    <nd ref="10020" />
+    <tag k="subtype" v="solid" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="20016" visible="true" version="1">
+    <nd ref="10016" />
+    <nd ref="10021" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20017" visible="true" version="1">
+    <nd ref="10022" />
+    <nd ref="10017" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20018" visible="true" version="1">
+    <nd ref="10018" />
+    <nd ref="10023" />
+  </way>
+  <way id="20019" visible="true" version="1">
+    <nd ref="10024" />
+    <nd ref="10019" />
+  </way>
+  <way id="20020" visible="true" version="1">
+    <nd ref="10020" />
+    <nd ref="10025" />
+    <tag k="subtype" v="solid" />
+    <tag k="type" v="line_thin" />
+  </way>
+  <way id="20021" visible="true" version="1">
+    <nd ref="10021" />
+    <nd ref="10026" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20022" visible="true" version="1">
+    <nd ref="10027" />
+    <nd ref="10022" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20023" visible="true" version="1">
+    <nd ref="10023" />
+    <nd ref="10028" />
+  </way>
+  <way id="20024" visible="true" version="1">
+    <nd ref="10029" />
+    <nd ref="10024" />
+  </way>
+  <way id="20025" visible="true" version="1">
+    <nd ref="10004" />
+    <nd ref="10030" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20026" visible="true" version="1">
+    <nd ref="10030" />
+    <nd ref="10031" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20027" visible="true" version="1">
+    <nd ref="10031" />
+    <nd ref="10032" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20028" visible="true" version="1">
+    <nd ref="10032" />
+    <nd ref="10004" />
+    <tag k="avp:parking_id" v="P01" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20029" visible="true" version="1">
+    <nd ref="10031" />
+    <nd ref="10033" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20030" visible="true" version="1">
+    <nd ref="10033" />
+    <nd ref="10012" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20031" visible="true" version="1">
+    <nd ref="10012" />
+    <nd ref="10032" />
+    <tag k="avp:parking_id" v="P02" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20032" visible="true" version="1">
+    <nd ref="10033" />
+    <nd ref="10034" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20033" visible="true" version="1">
+    <nd ref="10034" />
+    <nd ref="10035" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20034" visible="true" version="1">
+    <nd ref="10035" />
+    <nd ref="10012" />
+    <tag k="avp:parking_id" v="P03" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20035" visible="true" version="1">
+    <nd ref="10034" />
+    <nd ref="10036" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20036" visible="true" version="1">
+    <nd ref="10036" />
+    <nd ref="10017" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20037" visible="true" version="1">
+    <nd ref="10017" />
+    <nd ref="10035" />
+    <tag k="avp:parking_id" v="P04" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20038" visible="true" version="1">
+    <nd ref="10036" />
+    <nd ref="10037" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20039" visible="true" version="1">
+    <nd ref="10037" />
+    <nd ref="10038" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20040" visible="true" version="1">
+    <nd ref="10038" />
+    <nd ref="10017" />
+    <tag k="avp:parking_id" v="P05" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20041" visible="true" version="1">
+    <nd ref="10037" />
+    <nd ref="10039" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20042" visible="true" version="1">
+    <nd ref="10039" />
+    <nd ref="10022" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20043" visible="true" version="1">
+    <nd ref="10022" />
+    <nd ref="10038" />
+    <tag k="avp:parking_id" v="P06" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20044" visible="true" version="1">
+    <nd ref="10040" />
+    <nd ref="10003" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20045" visible="true" version="1">
+    <nd ref="10003" />
+    <nd ref="10041" />
+    <tag k="avp:parking_id" v="P07" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20046" visible="true" version="1">
+    <nd ref="10041" />
+    <nd ref="10042" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20047" visible="true" version="1">
+    <nd ref="10042" />
+    <nd ref="10040" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20048" visible="true" version="1">
+    <nd ref="10041" />
+    <nd ref="10011" />
+    <tag k="avp:parking_id" v="P08" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20049" visible="true" version="1">
+    <nd ref="10011" />
+    <nd ref="10043" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20050" visible="true" version="1">
+    <nd ref="10043" />
+    <nd ref="10042" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20051" visible="true" version="1">
+    <nd ref="10011" />
+    <nd ref="10044" />
+    <tag k="avp:parking_id" v="P09" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20052" visible="true" version="1">
+    <nd ref="10044" />
+    <nd ref="10045" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20053" visible="true" version="1">
+    <nd ref="10045" />
+    <nd ref="10043" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20054" visible="true" version="1">
+    <nd ref="10044" />
+    <nd ref="10016" />
+    <tag k="avp:parking_id" v="P10" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20055" visible="true" version="1">
+    <nd ref="10016" />
+    <nd ref="10046" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20056" visible="true" version="1">
+    <nd ref="10046" />
+    <nd ref="10045" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20057" visible="true" version="1">
+    <nd ref="10016" />
+    <nd ref="10047" />
+    <tag k="avp:parking_id" v="P11" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20058" visible="true" version="1">
+    <nd ref="10047" />
+    <nd ref="10048" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20059" visible="true" version="1">
+    <nd ref="10048" />
+    <nd ref="10046" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20060" visible="true" version="1">
+    <nd ref="10047" />
+    <nd ref="10021" />
+    <tag k="avp:parking_id" v="P12" />
+    <tag k="avp:role" v="parking_entrance" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20061" visible="true" version="1">
+    <nd ref="10021" />
+    <nd ref="10049" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20062" visible="true" version="1">
+    <nd ref="10049" />
+    <nd ref="10048" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20063" visible="true" version="1">
+    <nd ref="10002" />
+    <nd ref="10005" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20064" visible="true" version="1">
+    <nd ref="10005" />
+    <nd ref="10027" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20065" visible="true" version="1">
+    <nd ref="10027" />
+    <nd ref="10026" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20066" visible="true" version="1">
+    <nd ref="10026" />
+    <nd ref="10002" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20067" visible="true" version="1">
+    <nd ref="10050" />
+    <nd ref="10051" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20068" visible="true" version="1">
+    <nd ref="10051" />
+    <nd ref="10030" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20069" visible="true" version="1">
+    <nd ref="10030" />
+    <nd ref="10040" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20070" visible="true" version="1">
+    <nd ref="10040" />
+    <nd ref="10050" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20071" visible="true" version="1">
+    <nd ref="10049" />
+    <nd ref="10039" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20072" visible="true" version="1">
+    <nd ref="10039" />
+    <nd ref="10052" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20073" visible="true" version="1">
+    <nd ref="10052" />
+    <nd ref="10053" />
+    <tag k="type" v="virtual" />
+  </way>
+  <way id="20074" visible="true" version="1">
+    <nd ref="10053" />
+    <nd ref="10049" />
+    <tag k="type" v="virtual" />
+  </way>
+  <relation id="101" visible="true" version="1">
+    <member type="way" ref="20000" role="left" />
+    <member type="way" ref="20001" role="right" />
+    <member type="way" ref="20003" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="102" visible="true" version="1">
+    <member type="way" ref="20005" role="left" />
+    <member type="way" ref="20006" role="right" />
+    <member type="way" ref="20008" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="103" visible="true" version="1">
+    <member type="way" ref="20010" role="left" />
+    <member type="way" ref="20011" role="right" />
+    <member type="way" ref="20013" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="104" visible="true" version="1">
+    <member type="way" ref="20015" role="left" />
+    <member type="way" ref="20016" role="right" />
+    <member type="way" ref="20018" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="105" visible="true" version="1">
+    <member type="way" ref="20020" role="left" />
+    <member type="way" ref="20021" role="right" />
+    <member type="way" ref="20023" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="201" visible="true" version="1">
+    <member type="way" ref="20000" role="left" />
+    <member type="way" ref="20002" role="right" />
+    <member type="way" ref="20004" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="202" visible="true" version="1">
+    <member type="way" ref="20005" role="left" />
+    <member type="way" ref="20007" role="right" />
+    <member type="way" ref="20009" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="203" visible="true" version="1">
+    <member type="way" ref="20010" role="left" />
+    <member type="way" ref="20012" role="right" />
+    <member type="way" ref="20014" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="204" visible="true" version="1">
+    <member type="way" ref="20015" role="left" />
+    <member type="way" ref="20017" role="right" />
+    <member type="way" ref="20019" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="205" visible="true" version="1">
+    <member type="way" ref="20020" role="left" />
+    <member type="way" ref="20022" role="right" />
+    <member type="way" ref="20024" role="centerline" />
+    <tag k="location" v="urban" />
+    <tag k="one_way" v="yes" />
+    <tag k="participant:vehicle" v="yes" />
+    <tag k="subtype" v="road" />
+    <tag k="type" v="lanelet" />
+  </relation>
+  <relation id="1001" visible="true" version="1">
+    <member type="way" ref="20025" role="outer" />
+    <member type="way" ref="20026" role="outer" />
+    <member type="way" ref="20027" role="outer" />
+    <member type="way" ref="20028" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="101,102,202,203" />
+    <tag k="avp:parking_id" v="P01" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1002" visible="true" version="1">
+    <member type="way" ref="20027" role="outer" />
+    <member type="way" ref="20029" role="outer" />
+    <member type="way" ref="20030" role="outer" />
+    <member type="way" ref="20031" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="101,102,202,203" />
+    <tag k="avp:parking_id" v="P02" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1003" visible="true" version="1">
+    <member type="way" ref="20030" role="outer" />
+    <member type="way" ref="20032" role="outer" />
+    <member type="way" ref="20033" role="outer" />
+    <member type="way" ref="20034" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="102,103,203,204" />
+    <tag k="avp:parking_id" v="P03" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1004" visible="true" version="1">
+    <member type="way" ref="20033" role="outer" />
+    <member type="way" ref="20035" role="outer" />
+    <member type="way" ref="20036" role="outer" />
+    <member type="way" ref="20037" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="102,103,203,204" />
+    <tag k="avp:parking_id" v="P04" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1005" visible="true" version="1">
+    <member type="way" ref="20036" role="outer" />
+    <member type="way" ref="20038" role="outer" />
+    <member type="way" ref="20039" role="outer" />
+    <member type="way" ref="20040" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="103,104,204,205" />
+    <tag k="avp:parking_id" v="P05" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1006" visible="true" version="1">
+    <member type="way" ref="20039" role="outer" />
+    <member type="way" ref="20041" role="outer" />
+    <member type="way" ref="20042" role="outer" />
+    <member type="way" ref="20043" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="103,104,204,205" />
+    <tag k="avp:parking_id" v="P06" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1007" visible="true" version="1">
+    <member type="way" ref="20044" role="outer" />
+    <member type="way" ref="20045" role="outer" />
+    <member type="way" ref="20046" role="outer" />
+    <member type="way" ref="20047" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="101,102,202,203" />
+    <tag k="avp:parking_id" v="P07" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1008" visible="true" version="1">
+    <member type="way" ref="20046" role="outer" />
+    <member type="way" ref="20048" role="outer" />
+    <member type="way" ref="20049" role="outer" />
+    <member type="way" ref="20050" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="101,102,202,203" />
+    <tag k="avp:parking_id" v="P08" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1009" visible="true" version="1">
+    <member type="way" ref="20049" role="outer" />
+    <member type="way" ref="20051" role="outer" />
+    <member type="way" ref="20052" role="outer" />
+    <member type="way" ref="20053" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="102,103,203,204" />
+    <tag k="avp:parking_id" v="P09" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1010" visible="true" version="1">
+    <member type="way" ref="20052" role="outer" />
+    <member type="way" ref="20054" role="outer" />
+    <member type="way" ref="20055" role="outer" />
+    <member type="way" ref="20056" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="102,103,203,204" />
+    <tag k="avp:parking_id" v="P10" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1011" visible="true" version="1">
+    <member type="way" ref="20055" role="outer" />
+    <member type="way" ref="20057" role="outer" />
+    <member type="way" ref="20058" role="outer" />
+    <member type="way" ref="20059" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="103,104,204,205" />
+    <tag k="avp:parking_id" v="P11" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="1012" visible="true" version="1">
+    <member type="way" ref="20058" role="outer" />
+    <member type="way" ref="20060" role="outer" />
+    <member type="way" ref="20061" role="outer" />
+    <member type="way" ref="20062" role="outer" />
+    <tag k="avp:approach_lanelet_ids" v="103,104,204,205" />
+    <tag k="avp:parking_id" v="P12" />
+    <tag k="avp:role" v="parking_area" />
+    <tag k="subtype" v="parking" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="2001" visible="true" version="1">
+    <member type="way" ref="20063" role="outer" />
+    <member type="way" ref="20064" role="outer" />
+    <member type="way" ref="20065" role="outer" />
+    <member type="way" ref="20066" role="outer" />
+    <tag k="avp:region_id" v="main_aisle" />
+    <tag k="avp:role" v="maneuver_area" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="2002" visible="true" version="1">
+    <member type="way" ref="20067" role="outer" />
+    <member type="way" ref="20068" role="outer" />
+    <member type="way" ref="20069" role="outer" />
+    <member type="way" ref="20070" role="outer" />
+    <tag k="avp:region_id" v="west_end" />
+    <tag k="avp:role" v="maneuver_area" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+  <relation id="2003" visible="true" version="1">
+    <member type="way" ref="20071" role="outer" />
+    <member type="way" ref="20072" role="outer" />
+    <member type="way" ref="20073" role="outer" />
+    <member type="way" ref="20074" role="outer" />
+    <tag k="avp:region_id" v="east_end" />
+    <tag k="avp:role" v="maneuver_area" />
+    <tag k="type" v="multipolygon" />
+  </relation>
+</osm>

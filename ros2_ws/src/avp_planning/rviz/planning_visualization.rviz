@@ -1,0 +1,110 @@
+Panels:
+- Class: rviz_common/Displays
+  Name: Displays
+- Class: rviz_common/Views
+  Name: Views
+Visualization Manager:
+  Class: ''
+  Enabled: true
+  Global Options:
+    Background Color: 32; 35; 42
+    Fixed Frame: map
+    Frame Rate: 30
+  Displays:
+  - Class: rviz_default_plugins/Grid
+    Name: Grid
+    Enabled: true
+    Value: true
+    Alpha: 0.25
+    Cell Size: 1
+    Color: 120; 120; 120
+    Plane: XY
+    Plane Cell Count: 50
+    Reference Frame: <Fixed Frame>
+    Offset:
+      X: 17
+      Y: 10
+      Z: -0.05
+  - Class: rviz_default_plugins/MarkerArray
+    Name: AVP Map V1
+    Enabled: true
+    Value: true
+    Namespaces:
+      road_region: true
+      road_region_outline: true
+      maneuver_region: true
+      maneuver_region_outline: true
+      lanelet_boundaries: true
+      lanelet_centerlines: true
+      lanelet_labels: true
+      parking_surfaces: true
+      parking_boundaries: true
+      parking_labels: true
+      parking_entrances: true
+      parking_orientation: true
+      static_obstacles: true
+      static_obstacle_outlines: true
+    Topic:
+      Value: /avp/planning/map_markers
+      Depth: 1
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+  - Class: rviz_default_plugins/MarkerArray
+    Name: AVP Vehicle
+    Enabled: true
+    Value: true
+    Topic:
+      Value: /avp/planning/vehicle_markers
+      Depth: 1
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+    Namespaces:
+      vehicle_body: true
+      vehicle_safety_footprint: true
+      vehicle_heading: true
+  - Class: rviz_default_plugins/TF
+    Name: Vehicle TF
+    Enabled: true
+    Value: true
+    Show Axes: true
+    Show Names: true
+    Show Arrows: true
+  - Class: rviz_default_plugins/MarkerArray
+    Name: AVP Planning Preview (not certified)
+    Enabled: true
+    Value: true
+    Topic:
+      Value: /avp/planning/path_markers
+      Depth: 1
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Durability Policy: Transient Local
+    Namespaces:
+      reference_paths: true
+      transition_candidates: true
+      selected_transition: true
+      road_path: true
+      parking_goal: true
+      parking_goal_footprint: true
+  Tools:
+  - Class: rviz_default_plugins/MoveCamera
+  - Class: rviz_default_plugins/Interact
+  - Class: rviz_default_plugins/Select
+  - Class: rviz_default_plugins/SetInitialPose
+    Topic:
+      Value: /initialpose
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Top-down Map View
+      Target Frame: map
+      Angle: 0.0
+      Scale: 25.0
+      X: 17.0
+      Y: 10.0
+    Saved: []
+Window Geometry:
+  Width: 1400
+  Height: 900

@@ -1,0 +1,134 @@
+"""Request-bound static collision geometry.
+
+Pose checks use the complete ego safety footprint, physical obstacle polygons,
+and the union of road, maneuver and mission-authorized parking polygons.
+This is not a complete CollisionChecker: continuous motion handling is added
+separately. No geometry repair, boundary tolerance or obstacle inflation.
+"""
+from dataclasses import dataclass, field
+import math
+
+from shapely.geometry import Polygon
+from shapely.geometry.base import BaseGeometry
+from shapely.ops import unary_union
+from shapely.prepared import PreparedGeometry, prep
+
+from ..models.geometry import Polygon2D, Pose2D
+from ..models.planning_request import PlanningRequest
+from ..kinematics.vehicle_footprint import compute_vehicle_footprint
+from .collision_checker import CollisionResult
+
+
+def _require_polygonal(geometry: BaseGeometry, label: str) -> None:
+    if not isinstance(geometry, BaseGeometry):
+        raise TypeError(f"{label}: expected Shapely geometry")
+    if (geometry.geom_type not in ("Polygon", "MultiPolygon")
+            or geometry.is_empty or not geometry.is_valid
+            or not math.isfinite(geometry.area) or geometry.area <= 0.0):
+        raise ValueError(f"{label}: invalid polygonal geometry")
+    if not all(math.isfinite(value) for value in geometry.bounds):
+        raise ValueError(f"{label}: non-finite bounds")
+
+
+def polygon_to_shapely(boundary: Polygon2D, label: str = "polygon") -> Polygon:
+    """Convert an approved structural polygon, preserving all interior rings."""
+    if type(boundary) is not Polygon2D:
+        raise TypeError(f"{label}: expected Polygon2D")
+    polygon = Polygon(
+        [(point.x, point.y) for point in boundary.exterior],
+        [[(point.x, point.y) for point in ring] for ring in boundary.holes],
+    )
+    _require_polygonal(polygon, label)
+    return polygon
+
+
+@dataclass(frozen=True, slots=True, init=False)
+class CollisionGeometry:
+    """Prepared, immutable geometry bound to one validated PlanningRequest.
+
+    CollisionGeometry is deliberately pose-only. Its polygon classifier can
+    also evaluate conservative swept envelopes in a later motion checker.
+    """
+    request: PlanningRequest
+    drivable_region: BaseGeometry
+    obstacle_polygons: tuple[tuple[str, Polygon], ...]
+    _prepared_region: PreparedGeometry = field(repr=False, compare=False)
+    _prepared_obstacles: tuple = field(repr=False, compare=False)
+
+    def __init__(self, request: PlanningRequest):
+        if type(request) is not PlanningRequest:
+            raise TypeError("request must be PlanningRequest")
+        context = request.map_context
+        allowed_ids = request.resolved_mission.allowed_parking_ids
+        parking = {area.parking_id: area for area in context.parking_areas}
+        if any(parking_id not in parking for parking_id in allowed_ids):
+            raise ValueError("Unknown authorized parking ID")
+
+        components = []
+        for name, region in (
+            ("road", context.road_region), ("maneuver", context.maneuver_region)
+        ):
+            components.extend(
+                polygon_to_shapely(boundary, f"{name}[{index}]")
+                for index, boundary in enumerate(region.polygons)
+            )
+        components.extend(
+            polygon_to_shapely(parking[parking_id].boundary,
+                               f"parking:{parking_id}")
+            for parking_id in allowed_ids
+        )
+        if not components:
+            raise ValueError("No authorized drivable geometry")
+        # No snap, buffer, simplify or repair. In particular, retain the
+        # exact road+ maneuver union despite the historical MR-I01 slivers.
+        region = unary_union(components)
+        _require_polygonal(region, "Authorized drivable region")
+
+        obstacles = tuple(
+            (obstacle.obstacle_id,
+             polygon_to_shapely(obstacle.boundary,
+                                f"obstacle:{obstacle.obstacle_id}"))
+            for obstacle in context.static_obstacles
+        )
+        object.__setattr__(self, "request", request)
+        object.__setattr__(self, "drivable_region", region)
+        object.__setattr__(self, "obstacle_polygons", obstacles)
+        object.__setattr__(self, "_prepared_region", prep(region))
+        object.__setattr__(self, "_prepared_obstacles",
+                           tuple((identifier, prep(polygon))
+                                 for identifier, polygon in obstacles))
+
+    def footprint_polygon(self, pose: Pose2D) -> Polygon:
+        """Use existing rear-axle footprint geometry, with ego safety margin."""
+        if type(pose) is not Pose2D:
+            raise TypeError("pose must be Pose2D")
+        footprint = compute_vehicle_footprint(
+            pose, self.request.configuration.vehicle_params,
+            include_safety_margin=True,
+        )
+        return polygon_to_shapely(footprint, "ego safety footprint")
+
+    def classify_polygon(self, geometry: BaseGeometry) -> tuple[tuple[str, ...], bool]:
+        """Return intersecting obstacle IDs and lack of full region coverage.
+
+        This method can classify candidate envelopes as well as actual
+        footprints. An envelope overlap is not necessarily an actual contact.
+        Invalid input/GEOS errors raise rather than certifying safety.
+        """
+        _require_polygonal(geometry, "Query geometry")
+        obstacle_ids = tuple(
+            identifier for identifier, prepared in self._prepared_obstacles
+            if prepared.intersects(geometry)
+        )
+        outside = not self._prepared_region.covers(geometry)
+        return obstacle_ids, outside
+
+    def check_pose(self, pose: Pose2D) -> CollisionResult:
+        """Classify physical contact and full ego footprint coverage."""
+        hits, outside = self.classify_polygon(self.footprint_polygon(pose))
+        valid = not hits and not outside
+        return CollisionResult(
+            is_valid=valid, obstacle_ids=hits,
+            outside_drivable_region=outside,
+            first_invalid_pose=None if valid else pose,
+        )

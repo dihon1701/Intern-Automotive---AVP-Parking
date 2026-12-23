@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>avp_planning_core</name>
+  <version>0.1.0</version>
+  <description>ROS-independent planning algorithms and data models for Automated Valet Parking.</description>
+
+  <maintainer email="bihoang0044@gmail.com">duyhoang</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+  <build_depend>python3-setuptools</build_depend>
+
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-shapely</exec_depend>
+  <exec_depend>lanelet2_python</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

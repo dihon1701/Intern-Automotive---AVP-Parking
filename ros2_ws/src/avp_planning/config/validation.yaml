@@ -1,0 +1,9 @@
+# Path validation configuration.
+
+collision_sampling_step_m: 0.05
+
+kinematic_position_tolerance_m: 1.0e-6
+kinematic_yaw_tolerance_rad: 1.0e-6
+
+# Unit: inverse meters.
+curvature_tolerance: 1.0e-9

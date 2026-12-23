@@ -1,0 +1,28 @@
+# AVP Parking Map V1 - Default Static Scenario
+#
+# Coordinates use the map frame in meters.
+# Parked vehicles use the approved vehicle parameters.
+# Obstacle polygons do not include ego safety margins.
+# Target parking area P03 remains unoccupied.
+
+scenario_id: avp_parking_v1_default
+map_id: avp_parking_v1
+
+parked_vehicles:
+  - obstacle_id: parked_vehicle_01
+    parking_id: P02
+    parking_mode: FORWARD
+
+  - obstacle_id: parked_vehicle_02
+    parking_id: P04
+    parking_mode: REVERSE
+
+  - obstacle_id: parked_vehicle_03
+    parking_id: P08
+    parking_mode: FORWARD
+
+  - obstacle_id: parked_vehicle_04
+    parking_id: P11
+    parking_mode: REVERSE
+
+fixed_obstacles: []
