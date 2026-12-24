@@ -1,0 +1,7 @@
+# PoC evaluation thresholds.
+# Rates are fractions within [0, 1].
+# Independent of planning configuration identity.
+
+min_success_rate: 0.95
+mandatory_pass_rate: 1.0
+max_p95_planning_time_sec: 10.0

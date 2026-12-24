@@ -1,0 +1,179 @@
+Panels:
+  - Class: rviz_common/Displays
+    Help Height: 70
+    Name: Displays
+    Property Tree Widget:
+      Expanded:
+        - /AVP Map V11
+        - /AVP Map V11/Namespaces1
+        - /AVP Path Comparison1
+      Splitter Ratio: 0.5
+    Tree Height: 211
+  - Class: rviz_common/Views
+    Expanded:
+      - /Current View1
+    Name: Views
+    Splitter Ratio: 0.5
+  - Class: avp_rviz_plugins/VehicleStatePanel
+    Name: AVP Vehicle State
+  - Class: avp_rviz_plugins/PlanningControlPanel
+    Name: PlanningControlPanel
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Alpha: 0.25
+      Cell Size: 1
+      Class: rviz_default_plugins/Grid
+      Color: 120; 120; 120
+      Enabled: true
+      Line Style:
+        Line Width: 0.029999999329447746
+        Value: Lines
+      Name: Grid
+      Normal Cell Count: 0
+      Offset:
+        X: 17
+        Y: 10
+        Z: -0.05000000074505806
+      Plane: XY
+      Plane Cell Count: 50
+      Reference Frame: <Fixed Frame>
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: AVP Map V1
+      Namespaces:
+        drop_off_boundaries: true
+        drop_off_labels: true
+        drop_off_orientation: true
+        lanelet_boundaries: true
+        lanelet_centerlines: true
+        lanelet_labels: true
+        maneuver_region: true
+        maneuver_region_outline: true
+        parking_boundaries: true
+        parking_entrances: true
+        parking_labels: true
+        parking_orientation: true
+        parking_surfaces: true
+        road_region: true
+        road_region_outline: true
+        static_obstacle_outlines: true
+        static_obstacles: true
+        target_parking: true
+        target_parking_label: true
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /avp/planning/map_markers
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: AVP Vehicle
+      Namespaces:
+        vehicle_body: true
+        vehicle_heading: true
+        vehicle_safety_footprint: true
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /avp/planning/vehicle_markers
+      Value: true
+    - Class: rviz_default_plugins/TF
+      Enabled: true
+      Filter (blacklist): ""
+      Filter (whitelist): ""
+      Frame Timeout: 15
+      Frames:
+        All Enabled: true
+        base_link:
+          Value: true
+        map:
+          Value: true
+      Marker Scale: 1
+      Name: Vehicle TF
+      Show Arrows: true
+      Show Axes: true
+      Show Names: true
+      Tree:
+        map:
+          base_link:
+            {}
+      Update Interval: 0
+      Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: AVP Path Comparison
+      Namespaces:
+        baseline_path: true
+        optimized_path: true
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /avp/planning/path_markers
+      Value: true
+  Enabled: true
+  Global Options:
+    Background Color: 32; 35; 42
+    Fixed Frame: map
+    Frame Rate: 30
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Interact
+      Hide Inactive Objects: true
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/SetInitialPose
+      Covariance x: 0.25
+      Covariance y: 0.25
+      Covariance yaw: 0.06853891909122467
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /initialpose
+  Transformation:
+    Current:
+      Class: rviz_default_plugins/TF
+  Value: true
+  Views:
+    Current:
+      Angle: 0
+      Class: rviz_default_plugins/TopDownOrtho
+      Enable Stereo Rendering:
+        Stereo Eye Separation: 0.05999999865889549
+        Stereo Focal Distance: 1
+        Swap Stereo Eyes: false
+        Value: false
+      Invert Z Axis: false
+      Name: Current View
+      Near Clip Distance: 0.009999999776482582
+      Scale: 29.295654296875
+      Target Frame: map
+      Value: TopDownOrtho (rviz_default_plugins)
+      X: 17
+      Y: 10
+    Saved: ~
+Window Geometry:
+  AVP Vehicle State:
+    collapsed: false
+  Displays:
+    collapsed: false
+  Height: 999
+  Hide Left Dock: false
+  Hide Right Dock: false
+  PlanningControlPanel:
+    collapsed: false
+  QMainWindow State: 000000ff00000000fd00000002000000000000019b00000391fc0200000003fb000000100044006900730070006c006100790073010000003b00000154000000c700fffffffb0000000a00560069006500770073010000019500000107000000a000fffffffb00000022004100560050002000560065006800690063006c006500200053007400610074006501000002a20000012a0000005a00ffffff000000010000013e00000391fc0200000001fb000000280050006c0061006e006e0069006e00670043006f006e00740072006f006c00500061006e0065006c010000003b000003910000005a00ffffff0000048f0000039100000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730100000000ffffffff0000000000000000
+  Views:
+    collapsed: false
+  Width: 1908
+  X: 0
+  Y: 0

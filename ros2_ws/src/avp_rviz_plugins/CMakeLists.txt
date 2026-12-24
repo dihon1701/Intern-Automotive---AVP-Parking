@@ -12,6 +12,7 @@ find_package(Qt5 REQUIRED COMPONENTS Widgets)
 
 add_library(vehicle_state_panel SHARED
   src/vehicle_state_panel.cpp
+  src/planning_control_panel.cpp
 )
 
 target_compile_features(vehicle_state_panel PUBLIC cxx_std_17)

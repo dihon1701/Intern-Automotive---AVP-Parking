@@ -3,14 +3,14 @@
 Pose checks use the complete ego safety footprint, physical obstacle polygons,
 and the union of road, maneuver and mission-authorized parking polygons.
 This is not a complete CollisionChecker: continuous motion handling is added
-separately. No geometry repair, boundary tolerance or obstacle inflation.
+separately. Map V1 uses bounded coordinate precision normalization. No boundary buffering or obstacle inflation.
 """
 from dataclasses import dataclass, field
 import math
 
 from shapely.geometry import Polygon
 from shapely.geometry.base import BaseGeometry
-from shapely.ops import unary_union
+from shapely.ops import unary_union, transform
 from shapely.prepared import PreparedGeometry, prep
 
 from ..models.geometry import Polygon2D, Pose2D
@@ -40,6 +40,80 @@ def polygon_to_shapely(boundary: Polygon2D, label: str = "polygon") -> Polygon:
     )
     _require_polygonal(polygon, label)
     return polygon
+
+
+
+
+# Precision policy restricted to the approved AVP map V1.
+_AVP_V1_MAP_SHA256 = (
+    "0c4136f70b76b74298aa9ff99ece7c126"
+    "b84361da3982c55d39ab3652497f567"
+)
+
+_AVP_V1_PRECISION_GRID_M = 1e-5
+
+
+def _normalize_map_v1_region(components, metadata):
+    """Normalize projection noise before the polygon union.
+
+    This map-specific policy does not alter the source map,
+    physical obstacles, vehicle footprint or safety margin.
+    """
+
+    if metadata.map_sha256 != _AVP_V1_MAP_SHA256:
+        return unary_union(components)
+
+    grid = _AVP_V1_PRECISION_GRID_M
+
+    def quantize(value):
+        return round(float(value) / grid) * grid
+
+    def normalize_xy(x, y, z=None):
+        try:
+            xs = tuple(quantize(value) for value in x)
+            ys = tuple(quantize(value) for value in y)
+
+        except TypeError:
+            xs = quantize(x)
+            ys = quantize(y)
+
+        if z is None:
+            return xs, ys
+
+        return xs, ys, z
+
+    normalized = []
+
+    for index, polygon in enumerate(components):
+
+        candidate = transform(normalize_xy, polygon)
+
+        _require_polygonal(
+            candidate,
+            f"Normalized component[{index}]",
+        )
+
+        displacement = polygon.hausdorff_distance(candidate)
+
+        if (
+            not math.isfinite(displacement)
+            or displacement > grid
+        ):
+            raise ValueError(
+                "Geometry normalization exceeds "
+                f"approved precision: {displacement}"
+            )
+
+        normalized.append(candidate)
+
+    region = unary_union(normalized)
+
+    _require_polygonal(
+        region,
+        "Precision-normalized drivable region",
+    )
+
+    return region
 
 
 @dataclass(frozen=True, slots=True, init=False)
@@ -79,9 +153,12 @@ class CollisionGeometry:
         )
         if not components:
             raise ValueError("No authorized drivable geometry")
-        # No snap, buffer, simplify or repair. In particular, retain the
-        # exact road+ maneuver union despite the historical MR-I01 slivers.
-        region = unary_union(components)
+        # Apply the approved map-specific precision policy.
+        # Other maps retain their original strict polygon union.
+        region = _normalize_map_v1_region(
+            components,
+            context.metadata,
+        )
         _require_polygonal(region, "Authorized drivable region")
 
         obstacles = tuple(

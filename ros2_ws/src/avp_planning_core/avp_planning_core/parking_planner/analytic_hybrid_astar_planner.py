@@ -101,7 +101,9 @@ class AnalyticHybridAStarPlanner:
 
     def plan_detailed(self,start_pose:Pose2D,goal_pose:Pose2D,constraints:PlanningConstraints,
                       config:HybridAStarConfig,budget:SharedPlanningBudget,
-                      *,attempt_cap_sec:float|None=None)->AnalyticHybridSearchReport:
+                      *,attempt_cap_sec:float|None=None,
+                      analytic_only:bool=False,
+                      heading_aware:bool=False)->AnalyticHybridSearchReport:
         started=time.monotonic()
         if type(start_pose) is not Pose2D or type(goal_pose) is not Pose2D:
             raise TypeError("Expected Pose2D inputs")
@@ -141,8 +143,16 @@ class AnalyticHybridAStarPlanner:
             return outcome(ModuleStatus.FAILURE,"Only FORWARD_ONLY is approved")
         disc=StateDiscretizer(config)
         gen=ForwardMotionPrimitiveGenerator(self._checker.kinematics,config,constraints)
-        heuristic=ReedsSheppHeuristic(ReedsSheppSolver(self._checker.kinematics),
-                    constraints.goal_position_tolerance_m,config.use_reeds_shepp_heuristic)
+        heuristic = ReedsSheppHeuristic(
+            ReedsSheppSolver(self._checker.kinematics),
+            constraints.goal_position_tolerance_m,
+            config.use_reeds_shepp_heuristic,
+            goal_yaw_tolerance_rad=(
+                constraints.goal_yaw_tolerance_rad
+                if heading_aware
+                else None
+            ),
+        )
         analytic=AnalyticExpansion(self._checker)
 
         def goal_met(pose):
@@ -230,6 +240,12 @@ class AnalyticHybridAStarPlanner:
                     shot_rejections+=1
                 stop=interrupted(False)
                 if stop is not None:return stop
+
+            if analytic_only:
+                return outcome(
+                    ModuleStatus.FAILURE,
+                    "No certified direct analytic connection"
+                )
 
             for primitive in gen.generate(node.pose):
                 stop=interrupted(False)

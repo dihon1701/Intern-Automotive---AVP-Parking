@@ -43,7 +43,7 @@ class ReferenceRoadPathPlanner:
             if not same(end,pose_at(poses,arc,s)):
                 return fail("Transition pose inconsistent with reference")
             if s == 0:
-                if start != end:
+                if not same(start, end):
                     return fail("Zero-length transition differs from actual start")
                 return result(ModuleStatus.SUCCESS,path=PlanningPath((PathPoint(start,MovementDirection.STATIONARY,0.0,0.0),)))
             selected = [start] + [p for t,p in zip(arc[1:],poses[1:]) if t < s] + [end]
