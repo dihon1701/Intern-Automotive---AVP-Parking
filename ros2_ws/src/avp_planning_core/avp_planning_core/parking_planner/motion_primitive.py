@@ -52,11 +52,27 @@ class ForwardMotionPrimitiveGenerator:
         half = self.config.steering_samples // 2
         return tuple(limit * (i / half) for i in range(half, -half-1, -1))
 
-    def generate(self, start_pose: Pose2D) -> tuple[MotionPrimitive, ...]:
+    def generate(
+        self,
+        start_pose: Pose2D,
+        *,
+        distance_m: float | None = None,
+    ) -> tuple[MotionPrimitive, ...]:
         """Produce exact arcs. Caller must continuously check each before admission."""
         if type(start_pose) is not Pose2D:
             raise TypeError("start_pose must be Pose2D")
-        ds = self.config.primitive_length_m
+        ds = (
+            self.config.primitive_length_m
+            if distance_m is None
+            else distance_m
+        )
+
+        if (
+            type(ds) not in (int, float)
+            or not math.isfinite(ds)
+            or ds <= 0.0
+        ):
+            raise ValueError("Invalid primitive distance")
         wheel_base = self.kinematics.vehicle_params.wheel_base
         return tuple(
             MotionPrimitive(

@@ -1155,6 +1155,59 @@ class InteractivePlanningNode(Node):
                 for name in available
             }
 
+        # Steering adjustment statistics for the
+        # currently validated planning result.
+        steering_counts = {
+            "threshold_deg": None,
+            "baseline": None,
+            "optimized": None,
+            "active": None,
+            "reduction": None,
+            "reduction_pct": None,
+        }
+
+        if status == "READY":
+
+            baseline_metrics = metrics.get("BASELINE") or {}
+            optimized_metrics = metrics.get("OPTIMIZED") or {}
+            active_metrics = metrics.get(self.active_name) or {}
+
+            baseline_count = baseline_metrics.get(
+                "steering_count"
+            )
+
+            optimized_count = optimized_metrics.get(
+                "steering_count"
+            )
+
+            steering_counts["threshold_deg"] = (
+                baseline_metrics.get(
+                    "steering_count_threshold_deg"
+                )
+            )
+
+            steering_counts["baseline"] = baseline_count
+            steering_counts["optimized"] = optimized_count
+
+            steering_counts["active"] = active_metrics.get(
+                "steering_count"
+            )
+
+            if (
+                baseline_count is not None
+                and optimized_count is not None
+            ):
+
+                reduction = baseline_count - optimized_count
+
+                steering_counts["reduction"] = reduction
+
+                if baseline_count > 0:
+
+                    steering_counts["reduction_pct"] = (
+                        100.0 * reduction / baseline_count
+                    )
+
         self.publish_json(
             self.status_pub,
             {
@@ -1166,6 +1219,7 @@ class InteractivePlanningNode(Node):
                 "available": available,
                 "active": self.active_name,
                 "playback": self.mode,
+                "steering_counts": steering_counts,
             },
         )
 

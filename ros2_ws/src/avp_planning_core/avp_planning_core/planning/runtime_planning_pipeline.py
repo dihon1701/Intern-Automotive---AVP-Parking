@@ -16,6 +16,14 @@ from ..parking_planner.lanelet_transition_generator import (
     LaneletTransitionGenerator,
 )
 
+from ..parking_planner.steering_aware_hybrid_astar_planner import (
+    SteeringAwareHybridAStarPlanner,
+)
+
+from ..parking_planner.steering_cost import (
+    SteeringCostWeights,
+)
+
 from ..parking_planner.analytic_hybrid_astar_planner import (
     AnalyticHybridAStarPlanner,
     merge_forward_paths,
@@ -325,6 +333,7 @@ class RuntimePlanningPipeline:
 
         attempted_poses = set()
         hybrid_attempt_count = 0
+        g2_normal_fallback_used = False
         local_timeout_seen = False
         reference_assisted_attempted = False
 
@@ -671,20 +680,127 @@ class RuntimePlanningPipeline:
                         flush=True,
                     )
 
+                    initial_steering = 0.0
+
+                    if len(road.path.points) > 1:
+
+                        initial_steering = math.atan(
+                            cfg.vehicle_params.wheel_base
+                            * road.path.points[-2].curvature
+                        )
+
+                    optimized_planner = (
+                        SteeringAwareHybridAStarPlanner(
+                            checker,
+                            weights=SteeringCostWeights(
+                                0.5, 0.25
+                            ),
+                            initial_steering_rad=initial_steering,
+                            distance_heuristic_weight=2.0,
+                            goal_lat_distance_weight=5.0,
+                            obstacle_distance_weight=0.0,
+                            adaptive_expansion=False,
+                            search_policy="AVP_LATTICE",
+                        )
+                    )
+
                     print(
-                        "Search heuristic: EUCLIDEAN_RS",
+                        "Parking planner: A1_FIXED_LATTICE",
+                        "| initial steering:", initial_steering,
                         flush=True,
                     )
 
-                    detailed = parking_planner.plan_detailed(
+                    detailed = optimized_planner.plan_detailed(
                         parking_start,
                         goal,
                         cfg.constraints,
                         cfg.hybrid_astar,
                         budget,
                         attempt_cap_sec=attempt_cap,
-                        heading_aware=False,
                     )
+
+                    primary = detailed.result
+
+                    print(
+                        "A1 search result:",
+                        primary.status.name,
+                        "| expanded:", primary.expanded_states,
+                        "| elapsed:", primary.elapsed_sec,
+                        flush=True,
+                    )
+
+                    if primary.status is ModuleStatus.TIMED_OUT:
+                        local_timeout_seen = True
+
+                    primary_valid = (
+                        primary.status is ModuleStatus.SUCCESS
+                        and primary.path is not None
+                        and bool(primary.path.points)
+                        and target_polygon.covers(
+                            checker.geometry.footprint_polygon(
+                                primary.path.points[-1].pose
+                            )
+                        )
+                    )
+
+                    if not primary_valid:
+
+                        fallback_available = (
+                            budget.remaining_time_sec() - 0.25
+                        )
+
+                        if (
+                            not g2_normal_fallback_used
+                            and primary.status is not ModuleStatus.CANCELLED
+                            and not stopped()
+                            and fallback_available > 0.0
+                        ):
+
+                            g2_normal_fallback_used = True
+
+                            fallback_cap = min(
+                                0.5 * cfg.hybrid_astar.timeout_sec,
+                                fallback_available,
+                            )
+
+                            print(
+                                "G2 NORMAL FALLBACK: START",
+                                "| transition:", transition.candidate_id,
+                                "| A1 status:", primary.status.name,
+                                "| cap:", fallback_cap,
+                                flush=True,
+                            )
+
+                            detailed = parking_planner.plan_detailed(
+                                parking_start,
+                                goal,
+                                cfg.constraints,
+                                cfg.hybrid_astar,
+                                budget,
+                                attempt_cap_sec=fallback_cap,
+                                heading_aware=False,
+                            )
+
+                            print(
+                                "G2 NORMAL FALLBACK:",
+                                detailed.result.status.name,
+                                flush=True,
+                            )
+
+                        elif primary.status is ModuleStatus.SUCCESS:
+
+                            last_reason = (
+                                "A1 target footprint validation failed"
+                            )
+
+                            continue
+
+                    else:
+
+                        print(
+                            "Parking planner selected: A1_FIXED_LATTICE",
+                            flush=True,
+                        )
 
                     if detailed.result.status is ModuleStatus.TIMED_OUT:
                         local_timeout_seen = True

@@ -273,6 +273,14 @@ public:
         smoothing_label_ = new QLabel("--");
         available_label_ = new QLabel("--");
         playback_label_ = new QLabel("--");
+
+        steering_threshold_label_ = new QLabel("N/A");
+        steering_baseline_label_ = new QLabel("N/A");
+        steering_optimized_label_ = new QLabel("N/A");
+        steering_reduction_label_ = new QLabel("N/A");
+        steering_active_label_ = new QLabel("N/A");
+
+        steering_reduction_label_->setWordWrap(true);
         reason_label_ = new QLabel("--");
 
         smoothing_label_->setWordWrap(true);
@@ -290,6 +298,26 @@ public:
 
         status_layout->addRow(
             "Trajectories", available_label_);
+
+        status_layout->addRow(
+            "Steering threshold",
+            steering_threshold_label_);
+
+        status_layout->addRow(
+            "Steering count (base)",
+            steering_baseline_label_);
+
+        status_layout->addRow(
+            "Steering count (opt)",
+            steering_optimized_label_);
+
+        status_layout->addRow(
+            "Steering reduction",
+            steering_reduction_label_);
+
+        status_layout->addRow(
+            "Active steer count",
+            steering_active_label_);
 
         status_layout->addRow(
             "Playback", playback_label_);
@@ -812,6 +840,87 @@ private:
 
         playback_label_->setText(playback_status_);
 
+        // Display validated planning metrics only.
+        const auto steering_counts =
+            (planning_status_ == "READY" &&
+             status_revision_ == scenario_revision_)
+            ? obj["steering_counts"].toObject()
+            : QJsonObject();
+
+        const auto count_text =
+            [](const QJsonValue &value) -> QString
+            {
+                if (!value.isDouble())
+                {
+                    return QString("N/A");
+                }
+
+                const int count = value.toInt(-1);
+
+                return count >= 0
+                    ? QString::number(count)
+                    : QString("N/A");
+            };
+
+        const auto threshold =
+            steering_counts.value("threshold_deg");
+
+        steering_threshold_label_->setText(
+            threshold.isDouble()
+            ? QString::number(
+                threshold.toDouble(), 'f', 1) + " deg"
+            : QString("N/A"));
+
+        steering_baseline_label_->setText(
+            count_text(
+                steering_counts.value("baseline")));
+
+        steering_optimized_label_->setText(
+            count_text(
+                steering_counts.value("optimized")));
+
+        steering_active_label_->setText(
+            count_text(
+                steering_counts.value("active")));
+
+        const auto reduction_value =
+            steering_counts.value("reduction");
+
+        const auto reduction_pct =
+            steering_counts.value("reduction_pct");
+
+        steering_reduction_label_->setText("N/A");
+        steering_reduction_label_->setStyleSheet("");
+
+        if (reduction_value.isDouble())
+        {
+            const int reduction =
+                reduction_value.toInt();
+
+            QString reduction_text =
+                QString::number(reduction);
+
+            if (reduction_pct.isDouble())
+            {
+                reduction_text += QString(" (%1%)")
+                    .arg(reduction_pct.toDouble(), 0, 'f', 2);
+            }
+
+            steering_reduction_label_->setText(
+                reduction_text);
+
+            if (reduction > 0)
+            {
+                steering_reduction_label_->setStyleSheet(
+                    "color:#16a34a;font-weight:bold;");
+            }
+            else if (reduction < 0)
+            {
+                steering_reduction_label_->setStyleSheet(
+                    "color:#dc2626;font-weight:bold;");
+            }
+        }
+
         reason_label_->setText(
             obj["reason"].toString().isEmpty()
             ? "--"
@@ -1319,6 +1428,12 @@ private:
     QLabel *smoothing_label_;
     QLabel *available_label_;
     QLabel *playback_label_;
+
+    QLabel *steering_threshold_label_;
+    QLabel *steering_baseline_label_;
+    QLabel *steering_optimized_label_;
+    QLabel *steering_reduction_label_;
+    QLabel *steering_active_label_;
     QLabel *reason_label_;
     QLabel *feedback_label_;
 

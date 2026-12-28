@@ -28,6 +28,7 @@
 #include <QJsonObject>
 #include <QTableWidget>
 #include <QHeaderView>
+#include <QFontMetrics>
 #include <QAbstractItemView>
 #include <cmath>
 #include <chrono>
@@ -181,22 +182,23 @@ public:
 
         quality_layout->addWidget(quality_status_);
 
-        quality_table_ = new QTableWidget(7, 4);
+        quality_table_ = new QTableWidget(8, 4);
 
         quality_table_->setHorizontalHeaderLabels(
             {"Metric", "Baseline", "Optimized", "Change"});
 
         const QStringList metric_names = {
             "Length (m)",
-            "Max curvature (1/m)",
-            "Curvature jump (1/m)",
-            "Curvature TV (1/m)",
-            "Steering jump (deg)",
-            "Steering TV (deg)",
-            "Point count"
+            "Max curv. (1/m)",
+            "Curv. jump (1/m)",
+            "Curv. TV (1/m)",
+            "Steer jump (deg)",
+            "Steer TV (deg)",
+            "Point count",
+            "Steering count"
         };
 
-        for (int row = 0; row < 7; ++row)
+        for (int row = 0; row < quality_table_->rowCount(); ++row)
         {
             quality_table_->setItem(
                 row, 0,
@@ -221,10 +223,79 @@ public:
 
         quality_table_->verticalHeader()->setVisible(false);
 
-        quality_table_->horizontalHeader()->setSectionResizeMode(
+        auto *quality_header =
+            quality_table_->horizontalHeader();
+
+        quality_header->setSectionResizeMode(
             QHeaderView::ResizeToContents);
 
-        quality_table_->setMinimumHeight(250);
+        quality_header->setStretchLastSection(true);
+
+        quality_table_->setWordWrap(false);
+
+        const auto cell_font_metrics =
+            quality_table_->fontMetrics();
+
+        const auto header_font_metrics =
+            quality_header->fontMetrics();
+
+        // Compact rows, while preserving readable text.
+        const int row_height = qMax(
+            24,
+            cell_font_metrics.height() + 8);
+
+        quality_table_->verticalHeader()
+            ->setSectionResizeMode(QHeaderView::Fixed);
+
+        quality_table_->verticalHeader()
+            ->setDefaultSectionSize(row_height);
+
+        // Reserve sufficient height for every metric.
+        const int table_height =
+            quality_header->sizeHint().height()
+            + quality_table_->rowCount() * row_height
+            + 2 * quality_table_->frameWidth()
+            + 6;
+
+        quality_table_->setFixedHeight(table_height);
+
+        // Reserve sufficient width for metric names
+        // and typical numeric comparison values.
+        int metric_width =
+            header_font_metrics.horizontalAdvance("Metric");
+
+        for (const auto &name : metric_names)
+        {
+            metric_width = qMax(
+                metric_width,
+                cell_font_metrics.horizontalAdvance(name));
+        }
+
+        const int baseline_width = qMax(
+            header_font_metrics.horizontalAdvance("Baseline"),
+            cell_font_metrics.horizontalAdvance("0.301895"));
+
+        const int optimized_width = qMax(
+            header_font_metrics.horizontalAdvance("Optimized"),
+            cell_font_metrics.horizontalAdvance("0.301895"));
+
+        const int change_width = qMax(
+            header_font_metrics.horizontalAdvance("Change"),
+            cell_font_metrics.horizontalAdvance("-100.00%"));
+
+        quality_table_->setMinimumWidth(
+            metric_width
+            + baseline_width
+            + optimized_width
+            + change_width
+            + 48
+            + 2 * quality_table_->frameWidth());
+
+        quality_table_->setHorizontalScrollBarPolicy(
+            Qt::ScrollBarAsNeeded);
+
+        quality_table_->setVerticalScrollBarPolicy(
+            Qt::ScrollBarAsNeeded);
 
         quality_layout->addWidget(quality_table_);
 
@@ -713,7 +784,7 @@ private:
     {
         quality_status_->setText(reason);
 
-        for (int row = 0; row < 7; ++row)
+        for (int row = 0; row < quality_table_->rowCount(); ++row)
         {
             for (int col = 1; col < 4; ++col)
             {
@@ -766,21 +837,22 @@ private:
                     ? "Baseline only"
                     : "Baseline vs Optimized"));
 
-        const std::array<const char *, 7> keys = {
+        const std::array<const char *, 8> keys = {
             "length_m",
             "max_abs_curvature",
             "max_curvature_jump",
             "total_curvature_variation",
             "max_steering_jump_deg",
             "total_steering_variation_deg",
-            "point_count"
+            "point_count",
+            "steering_count"
         };
 
-        const std::array<int, 7> decimals = {
-            3, 6, 6, 6, 3, 3, 0
+        const std::array<int, 8> decimals = {
+            3, 6, 6, 6, 3, 3, 0, 0
         };
 
-        for (int row = 0; row < 7; ++row)
+        for (int row = 0; row < quality_table_->rowCount(); ++row)
         {
             const QString key =
                 QString::fromLatin1(keys[row]);
