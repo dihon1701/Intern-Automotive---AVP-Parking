@@ -1,11 +1,16 @@
-"""Interactive forward parking planning pipeline."""
+"""Interactive forward and reverse parking planning pipeline."""
 
 import math
 import time
 
 from dataclasses import dataclass
 
-from ..models.enums import ModuleStatus, MovementDirection
+from ..models.enums import (
+    ModuleStatus,
+    MovementDirection,
+    ParkingMode,
+    MotionPolicy,
+)
 from ..models.path import PlanningPath
 
 from ..global_planner.lanelet_global_route_planner import (
@@ -49,6 +54,18 @@ from ..scenario.runtime_map_repository import (
     RuntimeMapRepository,
 )
 
+from ..parking_planner.bidirectional_hybrid_astar_planner import (
+    BidirectionalHybridAStarPlanner,
+)
+
+from ..parking_planner.bidirectional_motion_cost import (
+    BidirectionalCostWeights,
+)
+
+from ..scenario.runtime_drop_off import (
+    validate_drop_off,
+)
+
 from .shared_planning_budget import SharedPlanningBudget
 
 
@@ -71,6 +88,8 @@ class RuntimePlanningResult:
     goal_position_error_m: float | None = None
     goal_yaw_error_rad: float | None = None
 
+    parking_mode: ParkingMode = ParkingMode.FORWARD
+
 
 class RuntimePlanningPipeline:
 
@@ -86,6 +105,10 @@ class RuntimePlanningPipeline:
         cfg = request.configuration
         goal = request.resolved_mission.goal_pose
 
+        parking_mode = (
+            request.resolved_mission.mission.parking_mode
+        )
+
         budget = SharedPlanningBudget.from_configuration(
             cfg,
             request_started_monotonic=started,
@@ -98,6 +121,7 @@ class RuntimePlanningPipeline:
                 status=status,
                 reason=reason,
                 elapsed_sec=time.monotonic()-started,
+                parking_mode=parking_mode,
                 **kwargs,
             )
 
@@ -116,6 +140,37 @@ class RuntimePlanningPipeline:
                 "TIMED_OUT", "Shared budget exhausted"
             )
 
+        if parking_mode is ParkingMode.FORWARD:
+
+            if (
+                cfg.constraints.motion_policy
+                is not MotionPolicy.FORWARD_ONLY
+            ):
+
+                return finish(
+                    "FAILURE",
+                    "Forward parking requires FORWARD_ONLY",
+                )
+
+        elif parking_mode is ParkingMode.REVERSE:
+
+            if (
+                cfg.constraints.motion_policy
+                is not MotionPolicy.FORWARD_REVERSE
+            ):
+
+                return finish(
+                    "FAILURE",
+                    "Reverse parking requires FORWARD_REVERSE",
+                )
+
+        else:
+
+            return finish(
+                "FAILURE",
+                "Unsupported runtime parking mode",
+            )
+
         repository = RuntimeMapRepository(
             self._repository,
             request.map_context,
@@ -125,6 +180,22 @@ class RuntimePlanningPipeline:
 
         if stopped():
             return interrupted()
+
+        if parking_mode is ParkingMode.REVERSE:
+
+            print(
+                "Runtime parking mode: REVERSE",
+                "| Planner: R4_OPTIMIZED_REVERSE",
+                flush=True,
+            )
+
+            return self._plan_reverse(
+                request,
+                checker,
+                budget,
+                finish,
+                interrupted,
+            )
 
         global_result = LaneletGlobalRoutePlanner(
             sampling_interval_m=0.25,
@@ -904,6 +975,311 @@ class RuntimePlanningPipeline:
 
         return finish("FAILURE", last_reason)
 
+    def _plan_reverse(
+        self,
+        request,
+        checker,
+        budget,
+        finish,
+        interrupted,
+    ):
+        """Plan a complete reverse-parking maneuver from actual start.
+
+        This branch performs freespace parking planning.
+        No separate Lanelet route or road transition is manufactured.
+        """
+
+        cfg = request.configuration
+
+        start = request.start_state.pose
+
+        resolved = request.resolved_mission
+
+        goal = resolved.goal_pose
+
+        target = resolved.mission.target_parking_id
+
+        def deadline_reached():
+
+            return (
+                budget.is_cancelled()
+                or budget.remaining_time_sec() <= 0.0
+            )
+
+
+        # Only the certified R4 analytic configuration is selected.
+
+        if not (
+            cfg.hybrid_astar.use_reeds_shepp_heuristic
+            and cfg.hybrid_astar.use_reeds_shepp_expansion
+        ):
+
+            return finish(
+                "FAILURE",
+                "Reverse runtime requires enabled "
+                "Reeds-Shepp heuristic and expansion",
+            )
+
+
+        if deadline_reached():
+
+            return interrupted()
+
+
+        # Enforce authorized AVP entry conditions.
+
+        try:
+
+            validate_drop_off(
+                self._repository,
+                checker,
+                request,
+            )
+
+        except ValueError as exc:
+
+            return finish(
+                "FAILURE",
+                str(exc),
+            )
+
+
+        if deadline_reached():
+
+            return interrupted()
+
+
+        if resolved.allowed_parking_ids != (target,):
+
+            return finish(
+                "FAILURE",
+                "Reverse parking requires one permitted target",
+            )
+
+
+        area = next(
+            (
+                item
+                for item in request.map_context.parking_areas
+                if item.parking_id == target
+            ),
+            None,
+        )
+
+        if area is None:
+
+            return finish(
+                "FAILURE",
+                "Reverse target parking geometry not found",
+            )
+
+        target_polygon = polygon_to_shapely(
+            area.boundary
+        )
+
+
+        # Selected R4_OPTIMIZED_REVERSE profile.
+
+        planner = BidirectionalHybridAStarPlanner(
+            checker,
+
+            include_direction=True,
+
+            steering_weights=SteeringCostWeights(
+                0.5, 0.25
+            ),
+
+            bidirectional_weights=BidirectionalCostWeights(
+                0.7, 2.0
+            ),
+
+            distance_heuristic_weight=2.0,
+
+            goal_lat_distance_weight=5.0,
+
+            initial_steering_rad=0.0,
+
+            enable_analytic_expansion=True,
+
+            analytic_cadence=64,
+
+            analytic_near_distance_m=10.0,
+
+            analytic_near_cadence=1,
+
+            enable_adaptive_expansion=False,
+
+            enable_inverse_motion_pruning=True,
+        )
+
+        report = planner.plan_detailed(
+            start,
+            goal,
+            cfg.constraints,
+            cfg.hybrid_astar,
+            budget,
+            required_goal_direction=(
+                MovementDirection.REVERSE
+            ),
+        )
+
+        result = report.result
+
+        print(
+            "Reverse search:",
+            result.status.name,
+            "| Expanded:", result.expanded_states,
+            "| Elapsed:", result.elapsed_sec,
+            "| Solution:", report.solution_kind,
+            "| Analytic word:", report.analytic_word,
+            flush=True,
+        )
+
+
+        if deadline_reached():
+
+            return interrupted()
+
+
+        if result.status is not ModuleStatus.SUCCESS:
+
+            return finish(
+                result.status.name,
+                result.reason,
+            )
+
+
+        path = result.path
+
+        if (
+            path is None
+
+            or len(path.points) < 2
+
+            or path.length_m <= 0.0
+        ):
+
+            return finish(
+                "FAILURE",
+                "Reverse path is empty or stationary",
+            )
+
+
+        points = path.points
+
+        if points[0].pose != start:
+
+            return finish(
+                "FAILURE",
+                "Reverse path start pose mismatch",
+            )
+
+
+        if any(
+            point.direction not in (
+                MovementDirection.FORWARD,
+                MovementDirection.REVERSE,
+            )
+            for point in points[:-1]
+        ):
+
+            return finish(
+                "FAILURE",
+                "Reverse path contains invalid direction",
+            )
+
+
+        if (
+            points[-2].direction
+            is not MovementDirection.REVERSE
+        ):
+
+            return finish(
+                "FAILURE",
+                "Reverse path final movement is not REVERSE",
+            )
+
+
+        if (
+            points[-1].direction
+            is not MovementDirection.STATIONARY
+        ):
+
+            return finish(
+                "FAILURE",
+                "Reverse path terminal sentinel is invalid",
+            )
+
+
+        end = points[-1].pose
+
+        position_error = math.hypot(
+            end.x-goal.x,
+            end.y-goal.y,
+        )
+
+        yaw_error = abs(
+            math.remainder(
+                end.yaw-goal.yaw,
+                math.tau,
+            )
+        )
+
+
+        if (
+            position_error
+            > cfg.constraints.goal_position_tolerance_m
+
+            or yaw_error
+            > cfg.constraints.goal_yaw_tolerance_rad
+        ):
+
+            return finish(
+                "FAILURE",
+                "Reverse goal tolerance exceeded",
+            )
+
+
+        footprint = (
+            checker.geometry.footprint_polygon(end)
+        )
+
+        if not target_polygon.covers(footprint):
+
+            return finish(
+                "FAILURE",
+                "Reverse final footprint outside target",
+            )
+
+
+        if not checker.check_path(path).is_valid:
+
+            return finish(
+                "FAILURE",
+                "Reverse full path collision validation failed",
+            )
+
+
+        # A successful last granted expansion remains valid.
+        # Cancellation and time limits still apply.
+
+        if deadline_reached():
+
+            return interrupted()
+
+
+        return finish(
+            "SUCCESS",
+            road_path=None,
+            parking_path=path,
+            full_path=path,
+            route_ids=(),
+            transition_id="",
+            goal_position_error_m=position_error,
+            goal_yaw_error_rad=yaw_error,
+        )
+
+
     def plan_with_smoothing(
         self,
         snapshot,
@@ -931,6 +1307,19 @@ class RuntimePlanningPipeline:
             return baseline, None
 
         request = snapshot.request
+
+        if (
+            request.resolved_mission.mission.parking_mode
+            is ParkingMode.REVERSE
+        ):
+
+            print(
+                "Reverse smoothing: DEFERRED",
+                "| Validated baseline retained",
+                flush=True,
+            )
+
+            return baseline, None
 
         overall_deadline = (
             started

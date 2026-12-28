@@ -371,6 +371,10 @@ class InteractivePlanningNode(Node):
                 "revision": self.manager.revision,
                 "target": self.manager.target_parking_id,
                 "occupied": self.manager.occupied_parking_ids,
+                "parking_mode": self.manager.parking_mode.name,
+                "parent_request_id": (
+                    self._process_snapshot.request.context.request_id
+                ),
                 "x": pose.x,
                 "y": pose.y,
                 "yaw": pose.yaw,
@@ -460,6 +464,14 @@ class InteractivePlanningNode(Node):
                 + " s"
             )
 
+        elif success:
+
+            self.clear_playback()
+
+            self.get_logger().info(
+                "Planning READY | Reverse playback deferred"
+            )
+
         else:
 
             self.clear_playback()
@@ -472,6 +484,11 @@ class InteractivePlanningNode(Node):
         self.publish_scene()
 
     def load_active_path(self):
+
+        if not self.session.playback_allowed:
+
+            self.clear_playback()
+            return False
 
         path = self.session.get_active_path()
 

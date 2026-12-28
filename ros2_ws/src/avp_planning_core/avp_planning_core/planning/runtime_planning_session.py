@@ -1,6 +1,15 @@
 """Manage request-scoped interactive planning results."""
 
 import time
+import math
+
+from ..models.enums import ParkingMode, MovementDirection
+from ..collision.continuous_collision_checker import (
+    ContinuousCollisionChecker,
+)
+from ..collision.collision_geometry import (
+    polygon_to_shapely,
+)
 
 from .runtime_planning_pipeline import RuntimePlanningPipeline
 from ..path_smoothing.path_metrics import path_metrics
@@ -73,12 +82,100 @@ class RuntimePlanningSession:
         return ("BASELINE",)
 
     @property
-    def playback_allowed(self):
+    def parking_mode(self):
+
+        if self.status != "READY":
+            return None
 
         return (
+            self._snapshot.request
+            .resolved_mission.mission.parking_mode
+        )
+
+    @property
+    def playback_allowed(self):
+
+        # Reverse playback is deferred until R7.
+        return (
             self.status == "READY"
+            and self.parking_mode is ParkingMode.FORWARD
             and self.get_active_path() is not None
         )
+
+    @staticmethod
+    def _validate_reverse_result(snapshot, path):
+
+        request = snapshot.request
+
+        if path is None or len(path.points) < 2:
+            raise ValueError(
+                "Missing reverse movement trajectory"
+            )
+
+        points = path.points
+
+        if points[0].pose != request.start_state.pose:
+            raise ValueError("Reverse path start mismatch")
+
+        allowed = (
+            MovementDirection.FORWARD,
+            MovementDirection.REVERSE,
+        )
+
+        if any(p.direction not in allowed for p in points[:-1]):
+            raise ValueError("Invalid reverse path direction")
+
+        if points[-2].direction is not MovementDirection.REVERSE:
+            raise ValueError("Final movement must be REVERSE")
+
+        if points[-1].direction is not MovementDirection.STATIONARY:
+            raise ValueError("Missing terminal stationary point")
+
+        goal = request.resolved_mission.goal_pose
+        end = points[-1].pose
+
+        constraints = request.configuration.constraints
+
+        position_error = math.hypot(
+            end.x - goal.x,
+            end.y - goal.y,
+        )
+
+        yaw_error = abs(
+            math.remainder(end.yaw - goal.yaw, math.tau)
+        )
+
+        if (
+            position_error > constraints.goal_position_tolerance_m
+            or yaw_error > constraints.goal_yaw_tolerance_rad
+        ):
+            raise ValueError("Reverse goal tolerance exceeded")
+
+        target = (
+            request.resolved_mission.mission.target_parking_id
+        )
+
+        area = next(
+            area
+            for area in request.map_context.parking_areas
+            if area.parking_id == target
+        )
+
+        checker = ContinuousCollisionChecker(request)
+
+        target_polygon = polygon_to_shapely(area.boundary)
+
+        footprint = checker.geometry.footprint_polygon(end)
+
+        if not target_polygon.covers(footprint):
+            raise ValueError(
+                "Reverse goal footprint outside target"
+            )
+
+        if not checker.check_path(path).is_valid:
+            raise ValueError(
+                "Reverse path collision certification failed"
+            )
 
     def _clear_results(self):
 
@@ -138,6 +235,17 @@ class RuntimePlanningSession:
                 self._reason = "Request ID mismatch"
                 return False
 
+            expected_mode = (
+                snapshot.request
+                .resolved_mission.mission.parking_mode
+            )
+
+            if baseline.parking_mode is not expected_mode:
+                raise ValueError("Planning result mode mismatch")
+
+            if expected_mode is not self.manager.parking_mode:
+                raise ValueError("Scenario parking mode mismatch")
+
             overall_limit = (
                 snapshot.request.configuration
                 .mission_execution.overall_timeout_sec
@@ -161,6 +269,29 @@ class RuntimePlanningSession:
                 )
 
                 return False
+
+            if expected_mode is ParkingMode.REVERSE:
+
+                if smoothing is not None:
+                    raise ValueError(
+                        "Reverse smoothing is not supported"
+                    )
+
+                self._validate_reverse_result(
+                    snapshot,
+                    baseline.full_path,
+                )
+
+                self._elapsed_sec = time.monotonic()-started
+
+                if self._elapsed_sec > overall_limit:
+                    raise TimeoutError(
+                        "Overall planning timeout"
+                    )
+
+                if self.manager.revision != revision:
+                    self.invalidate()
+                    return False
 
             self._snapshot = snapshot
             self._baseline = baseline
@@ -282,6 +413,20 @@ class RuntimePlanningSession:
 
             context = snapshot.request.context
 
+            expected_mode = (
+                snapshot.request
+                .resolved_mission.mission.parking_mode
+            )
+
+            if result.get("parent_request_id") != context.request_id:
+                raise ValueError("Process parent request ID mismatch")
+
+            if result.get("parking_mode") != expected_mode.name:
+                raise ValueError("Process parking mode mismatch")
+
+            if expected_mode is not self.manager.parking_mode:
+                raise ValueError("Scenario parking mode mismatch")
+
             for key in (
                 "map_sha256",
                 "scenario_sha256",
@@ -328,6 +473,25 @@ class RuntimePlanningSession:
                     "Missing baseline trajectory"
                 )
 
+            if expected_mode is ParkingMode.REVERSE:
+
+                if (
+                    optimized is not None
+                    or result["smoothing_status"] != "NOT_AVAILABLE"
+                ):
+                    raise ValueError(
+                        "Reverse smoothing is not supported"
+                    )
+
+                self._validate_reverse_result(
+                    snapshot,
+                    baseline,
+                )
+
+            if snapshot.revision != self.manager.revision:
+                self.invalidate()
+                return False
+
             limit = (
                 snapshot.request.configuration
                 .mission_execution.overall_timeout_sec
@@ -344,7 +508,8 @@ class RuntimePlanningSession:
             self._snapshot = snapshot
 
             self._baseline = SimpleNamespace(
-                full_path=baseline
+                full_path=baseline,
+                parking_mode=expected_mode,
             )
 
             self._smoothing = SimpleNamespace(

@@ -4,6 +4,8 @@ import time
 
 from runtime_request_demo import create_runtime
 
+from avp_planning_core.models.enums import ParkingMode
+
 from avp_planning_core.scenario.runtime_drop_off import (
     validate_drop_off,
 )
@@ -60,7 +62,18 @@ def plan_scenario(data, enable_smoothing, started):
 
     try:
 
+        mode_name = data.get("parking_mode", "FORWARD")
+
+        if (
+            type(mode_name) is not str
+            or mode_name not in ("FORWARD", "REVERSE")
+        ):
+            raise ValueError("Invalid parking mode")
+
+        parking_mode = ParkingMode[mode_name]
+
         _manager.reset_scenario()
+        _manager.set_parking_mode(parking_mode)
 
         target = data["target"]
         occupied = set(data["occupied"])
@@ -123,8 +136,17 @@ def plan_scenario(data, enable_smoothing, started):
             )
         )
 
+        if (
+            baseline.parking_mode is not parking_mode
+            or baseline.revision != snapshot.revision
+            or baseline.request_id != snapshot.request.context.request_id
+        ):
+            raise ValueError("Worker planning result identity mismatch")
+
         result = {
             "revision": data["revision"],
+            "parking_mode": baseline.parking_mode.name,
+            "parent_request_id": data.get("parent_request_id"),
             "status": baseline.status,
             "reason": baseline.reason,
             "elapsed_sec": time.monotonic()-started,

@@ -46,6 +46,9 @@ class RuntimeScenarioManager:
 
         self._default_target = default_target_parking_id
 
+        # Preserve the original forward-parking default.
+        self._default_parking_mode = ParkingMode.FORWARD
+
         self._default_parked = {
             spec.parking_id: spec
             for spec in self._default_scenario.parked_vehicles
@@ -63,6 +66,8 @@ class RuntimeScenarioManager:
         self._target = self._default_target
         self._parked = dict(self._default_parked)
 
+        self._parking_mode = self._default_parking_mode
+
         self._revision = 0
 
     @property
@@ -76,6 +81,11 @@ class RuntimeScenarioManager:
     @property
     def target_parking_id(self):
         return self._target
+
+    @property
+    def parking_mode(self):
+        """Requested parking mode of the ego vehicle."""
+        return self._parking_mode
 
     @property
     def occupied_parking_ids(self):
@@ -125,6 +135,24 @@ class RuntimeScenarioManager:
             return False
 
         self._target = parking_id
+        self._revision += 1
+
+        return True
+
+    def set_parking_mode(self, parking_mode):
+        """Change the ego mission parking mode.
+
+        Changing mode invalidates earlier planning snapshots.
+        Parked obstacle vehicle orientations remain independent.
+        """
+
+        if type(parking_mode) is not ParkingMode:
+            raise TypeError("Expected ParkingMode")
+
+        if parking_mode is self._parking_mode:
+            return False
+
+        self._parking_mode = parking_mode
         self._revision += 1
 
         return True
@@ -203,6 +231,8 @@ class RuntimeScenarioManager:
         self._start_pose = self._default_start_pose
         self._target = self._default_target
         self._parked = dict(self._default_parked)
+
+        self._parking_mode = self._default_parking_mode
 
         # Never reuse an earlier revision after reset.
         self._revision += 1

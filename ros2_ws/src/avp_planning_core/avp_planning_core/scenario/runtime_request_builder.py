@@ -70,7 +70,7 @@ class RuntimeRequestBuilder:
             is not MotionPolicy.FORWARD_ONLY
         ):
             raise ValueError(
-                "Runtime planning requires FORWARD_ONLY"
+                "Runtime base configuration requires FORWARD_ONLY"
             )
 
     @property
@@ -117,6 +117,27 @@ class RuntimeRequestBuilder:
 
         start_pose = manager.start_pose
         target = manager.target_parking_id
+        parking_mode = manager.parking_mode
+
+        # Preserve the base forward configuration.
+        configuration = self._configuration
+
+        if parking_mode is ParkingMode.REVERSE:
+
+            configuration = replace(
+                self._configuration,
+
+                constraints=replace(
+                    self._configuration.constraints,
+                    motion_policy=MotionPolicy.FORWARD_REVERSE,
+                ),
+            )
+
+        elif parking_mode is not ParkingMode.FORWARD:
+
+            raise ValueError(
+                "Unsupported runtime parking mode"
+            )
 
         scenario = manager.build_scenario_config()
 
@@ -134,13 +155,13 @@ class RuntimeRequestBuilder:
             ),
             mission_type=MissionType.PARKING,
             target_parking_id=target,
-            parking_mode=ParkingMode.FORWARD,
+            parking_mode=parking_mode,
         )
 
         resolved = self._resolver.resolve(
             mission,
             context,
-            self._configuration.vehicle_params,
+            configuration.vehicle_params,
         )
 
         if timestamp_ns is None:
@@ -150,7 +171,7 @@ class RuntimeRequestBuilder:
             start_state=start_state,
             resolved_mission=resolved,
             map_context=context,
-            configuration=self._configuration,
+            configuration=configuration,
             state_received_ns=timestamp_ns,
             created_at_ns=timestamp_ns,
         )
