@@ -118,7 +118,10 @@ class RuntimePlanningSession:
                 or (
                     self._enable_reverse_playback
                     and self.parking_mode is ParkingMode.REVERSE
-                    and self.active_trajectory == "BASELINE"
+                    and self.active_trajectory in (
+                        "BASELINE",
+                        "OPTIMIZED",
+                    )
                 )
             )
         )
@@ -197,6 +200,103 @@ class RuntimePlanningSession:
             raise ValueError(
                 "Reverse path collision certification failed"
             )
+
+    def _validate_reverse_smoothing(
+        self,
+        snapshot,
+        baseline,
+        optimized,
+        smoothing_status,
+        *,
+        deadline_monotonic,
+    ):
+        """Certify reverse trajectories against the parent request."""
+
+        if time.monotonic() >= deadline_monotonic:
+            raise TimeoutError(
+                "Overall planning timeout"
+            )
+
+        # Preserve the R7 baseline certification.
+        self._validate_reverse_result(
+            snapshot,
+            baseline,
+        )
+
+        if time.monotonic() >= deadline_monotonic:
+            raise TimeoutError(
+                "Overall planning timeout"
+            )
+
+        if optimized is None:
+
+            if smoothing_status not in (
+                "NOT_AVAILABLE",
+                "NO_FEASIBLE_IMPROVEMENT",
+                "SMOOTHING_TIMEOUT",
+            ):
+
+                raise ValueError(
+                    "Invalid reverse baseline-only smoothing status"
+                )
+
+            return
+
+        if smoothing_status not in (
+            "FEASIBLE_LOCAL_IMPROVEMENT",
+            "FEASIBLE_IMPROVEMENT_AT_TIMEOUT",
+        ):
+
+            raise ValueError(
+                "Invalid reverse optimized smoothing status"
+            )
+
+        from ..path_smoothing.reverse_path_candidate_validator import (
+            ReversePathCandidateValidator,
+        )
+
+        validator = ReversePathCandidateValidator(
+            snapshot.request,
+            baseline,
+        )
+
+        if time.monotonic() >= deadline_monotonic:
+            raise TimeoutError(
+                "Overall planning timeout"
+            )
+
+        certification = validator.certify(
+            optimized,
+            require_improvement=True,
+            deadline_monotonic=deadline_monotonic,
+        )
+
+        if time.monotonic() >= deadline_monotonic:
+
+            raise TimeoutError(
+                "Overall planning timeout"
+            )
+
+        if not certification.accepted:
+
+            raise ValueError(
+                "Reverse optimized path rejected: "
+                + certification.reason
+            )
+
+        if certification.path is not optimized:
+
+            raise ValueError(
+                "Reverse certification path identity mismatch"
+            )
+
+        print(
+            "Reverse optimized trajectory certification: PASS",
+            "| Status:", smoothing_status,
+            "| Length:", optimized.length_m,
+            flush=True,
+        )
+
 
     def _clear_results(self):
 
@@ -293,14 +393,40 @@ class RuntimePlanningSession:
 
             if expected_mode is ParkingMode.REVERSE:
 
-                if smoothing is not None:
+                if not enable_smoothing and smoothing is not None:
+
                     raise ValueError(
-                        "Reverse smoothing is not supported"
+                        "Unexpected reverse smoothing result"
                     )
 
-                self._validate_reverse_result(
+                optimized = (
+                    smoothing.optimized_full_path
+                    if smoothing is not None
+                    else None
+                )
+
+                smoothing_status = (
+                    smoothing.status
+                    if smoothing is not None
+                    else "NOT_AVAILABLE"
+                )
+
+                if (
+                    smoothing is not None
+                    and smoothing.optimized_parking_path
+                        is not optimized
+                ):
+
+                    raise ValueError(
+                        "Reverse optimized path contract mismatch"
+                    )
+
+                self._validate_reverse_smoothing(
                     snapshot,
                     baseline.full_path,
+                    optimized,
+                    smoothing_status,
+                    deadline_monotonic=started + overall_limit,
                 )
 
                 self._elapsed_sec = time.monotonic()-started
@@ -496,17 +622,16 @@ class RuntimePlanningSession:
 
             if expected_mode is ParkingMode.REVERSE:
 
-                if (
-                    optimized is not None
-                    or result["smoothing_status"] != "NOT_AVAILABLE"
-                ):
-                    raise ValueError(
-                        "Reverse smoothing is not supported"
-                    )
-
-                self._validate_reverse_result(
+                self._validate_reverse_smoothing(
                     snapshot,
                     baseline,
+                    optimized,
+                    result["smoothing_status"],
+                    deadline_monotonic=(
+                        started
+                        + snapshot.request.configuration
+                            .mission_execution.overall_timeout_sec
+                    ),
                 )
 
             if snapshot.revision != self.manager.revision:

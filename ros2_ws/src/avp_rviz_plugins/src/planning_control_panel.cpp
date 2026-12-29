@@ -513,6 +513,10 @@ public:
                 {
                     forward_smoothing_checked_ = checked;
                 }
+                else if (parking_mode_ == "REVERSE")
+                {
+                    reverse_smoothing_checked_ = checked;
+                }
             });
 
         connect(
@@ -654,8 +658,10 @@ private:
         const QSignalBlocker blocker(smoothing_);
 
         smoothing_->setChecked(
-            parking_mode_ == "FORWARD" &&
-            forward_smoothing_checked_);
+            (parking_mode_ == "FORWARD" &&
+             forward_smoothing_checked_) ||
+            (parking_mode_ == "REVERSE" &&
+             reverse_smoothing_checked_));
     }
 
     void receive_drop_off_state(
@@ -1133,11 +1139,11 @@ private:
 
         smoothing_->setEnabled(
             editable &&
-            parking_mode_ == "FORWARD");
+            parking_mode_known());
 
         smoothing_->setToolTip(
             parking_mode_ == "REVERSE"
-            ? QString("Reverse path smoothing is deferred")
+            ? QString("Enable direction-aware reverse path smoothing")
             : QString("Enable forward path smoothing"));
 
         plan_button_->setEnabled(
@@ -1419,9 +1425,7 @@ private:
         auto request =
             std::make_shared<SetBool::Request>();
 
-        request->data =
-            parking_mode_ == "FORWARD" &&
-            smoothing_->isChecked();
+        request->data = smoothing_->isChecked();
 
         try
         {
@@ -1682,6 +1686,7 @@ private:
     bool parking_mode_editable_ = false;
     bool waiting_for_mode_ = false;
     bool forward_smoothing_checked_ = true;
+    bool reverse_smoothing_checked_ = false;
 
     bool scenario_received_ = false;
     bool status_received_ = false;

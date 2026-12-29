@@ -1280,6 +1280,84 @@ class RuntimePlanningPipeline:
         )
 
 
+    def _optimize_reverse_path(
+        self,
+        request,
+        baseline,
+        *,
+        deadline_monotonic,
+    ):
+
+        from ..path_smoothing.bidirectional_local_arc_optimizer import (
+            BidirectionalLocalArcOptimizer,
+        )
+
+        from ..path_smoothing.local_arc_optimizer import (
+            SmoothingResult,
+        )
+
+        from ..path_smoothing.path_metrics import (
+            quality_targets_met,
+        )
+
+        if baseline.full_path is None:
+            raise ValueError(
+                "Missing reverse baseline path"
+            )
+
+        print(
+            "Reverse smoothing: BIDIRECTIONAL_LOCAL_ARC",
+            flush=True,
+        )
+
+        reverse_result = (
+            BidirectionalLocalArcOptimizer().optimize(
+                request,
+                baseline.full_path,
+                deadline_monotonic=deadline_monotonic,
+            )
+        )
+
+        optimized = reverse_result.optimized_path
+
+        targets_met = (
+            optimized is not None
+            and quality_targets_met(
+                reverse_result.selected_metrics,
+                reverse_result.baseline_metrics,
+            )
+        )
+
+        print(
+            "Reverse smoothing result:",
+            reverse_result.status,
+            "| Trials:", reverse_result.trials,
+            "| Accepted:", reverse_result.accepted_changes,
+            "| Optimized:", optimized is not None,
+            "| Elapsed:", reverse_result.elapsed_sec,
+            flush=True,
+        )
+
+        # Adapt the certified R8 result to the existing
+        # runtime smoothing contract. A missing optimized
+        # path explicitly retains the original baseline.
+        return SmoothingResult(
+            status=reverse_result.status,
+            elapsed_sec=reverse_result.elapsed_sec,
+            trials=reverse_result.trials,
+            accepted_changes=reverse_result.accepted_changes,
+            baseline_metrics=dict(
+                reverse_result.baseline_metrics
+            ),
+            selected_metrics=dict(
+                reverse_result.selected_metrics
+            ),
+            optimized_parking_path=optimized,
+            optimized_full_path=optimized,
+            targets_met=targets_met,
+        )
+
+
     def plan_with_smoothing(
         self,
         snapshot,
@@ -1308,19 +1386,6 @@ class RuntimePlanningPipeline:
 
         request = snapshot.request
 
-        if (
-            request.resolved_mission.mission.parking_mode
-            is ParkingMode.REVERSE
-        ):
-
-            print(
-                "Reverse smoothing: DEFERRED",
-                "| Validated baseline retained",
-                flush=True,
-            )
-
-            return baseline, None
-
         overall_deadline = (
             started
             + request.configuration
@@ -1335,13 +1400,26 @@ class RuntimePlanningPipeline:
 
         try:
 
-            smoothing = LocalArcOptimizer().optimize(
-                request,
-                baseline.road_path,
-                baseline.parking_path,
-                baseline.full_path,
-                deadline_monotonic=smoothing_deadline,
-            )
+            if (
+                request.resolved_mission.mission.parking_mode
+                is ParkingMode.REVERSE
+            ):
+
+                smoothing = self._optimize_reverse_path(
+                    request,
+                    baseline,
+                    deadline_monotonic=smoothing_deadline,
+                )
+
+            else:
+
+                smoothing = LocalArcOptimizer().optimize(
+                    request,
+                    baseline.road_path,
+                    baseline.parking_path,
+                    baseline.full_path,
+                    deadline_monotonic=smoothing_deadline,
+                )
 
         except Exception as exc:
 

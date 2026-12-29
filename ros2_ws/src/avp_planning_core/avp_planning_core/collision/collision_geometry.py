@@ -1,7 +1,9 @@
 """Request-bound static collision geometry.
 
 Pose checks use the complete ego safety footprint, physical obstacle polygons,
-and the union of road, maneuver and mission-authorized parking polygons.
+and mission-authorized drivable polygons. Reverse parking uses
+road and authorized parking polygons without additional maneuver regions.
+Other missions preserve the road, maneuver and parking union.
 This is not a complete CollisionChecker: continuous motion handling is added
 separately. Map V1 uses bounded coordinate precision normalization. No boundary buffering or obstacle inflation.
 """
@@ -15,6 +17,7 @@ from shapely.prepared import PreparedGeometry, prep
 
 from ..models.geometry import Polygon2D, Pose2D
 from ..models.planning_request import PlanningRequest
+from ..models.enums import MissionType, ParkingMode
 from ..kinematics.vehicle_footprint import compute_vehicle_footprint
 from .collision_checker import CollisionResult
 
@@ -138,10 +141,28 @@ class CollisionGeometry:
         if any(parking_id not in parking for parking_id in allowed_ids):
             raise ValueError("Unknown authorized parking ID")
 
+        # Reverse parking may use the road lanelet union and
+        # mission-authorized parking areas only. End maneuver
+        # regions remain available to the legacy mission policy.
+        mission = request.resolved_mission.mission
+
+        reverse_parking = (
+            mission.mission_type is MissionType.PARKING
+            and mission.parking_mode is ParkingMode.REVERSE
+        )
+
+        regions = (
+            ("road", context.road_region),
+        )
+
+        if not reverse_parking:
+            regions += (
+                ("maneuver", context.maneuver_region),
+            )
+
         components = []
-        for name, region in (
-            ("road", context.road_region), ("maneuver", context.maneuver_region)
-        ):
+
+        for name, region in regions:
             components.extend(
                 polygon_to_shapely(boundary, f"{name}[{index}]")
                 for index, boundary in enumerate(region.polygons)

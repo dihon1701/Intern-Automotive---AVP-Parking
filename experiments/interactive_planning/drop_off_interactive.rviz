@@ -114,6 +114,9 @@ Visualization Manager:
         reverse_parking_forward_path: true
         reverse_parking_reverse_path: true
         reverse_parking_cusps: true
+        reverse_optimized_forward_path: true
+        reverse_optimized_reverse_path: true
+        reverse_optimized_cusps: true
       Topic:
         Depth: 1
         Durability Policy: Transient Local

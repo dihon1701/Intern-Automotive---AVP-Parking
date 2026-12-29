@@ -1522,41 +1522,123 @@ class InteractivePlanningNode(Node):
                     in self.session.available_trajectories
             ):
 
-                path = self.session.get_path(
-                    "BASELINE"
+                available = (
+                    self.session.available_trajectories
                 )
 
-                markers.extend(
-                    self._reverse_path_markers(path)
-                )
+                active = self.session.active_trajectory
+
+                # Preserve the original R6 appearance
+                # when only the baseline is available.
+                if "OPTIMIZED" not in available:
+
+                    markers.extend(
+                        self._reverse_path_markers(
+                            self.session.get_path("BASELINE")
+                        )
+                    )
+
+                else:
+
+                    # Draw the reference trajectory first,
+                    # then the selected trajectory above it.
+                    ordered = sorted(
+                        available,
+                        key=lambda name: name == active,
+                    )
+
+                    for name in ordered:
+
+                        path = self.session.get_path(name)
+
+                        path_markers = (
+                            self._reverse_path_markers(path)
+                        )
+
+                        for marker in path_markers:
+
+                            # Separate baseline and optimized
+                            # namespaces without modifying
+                            # the original path geometry.
+                            if name == "OPTIMIZED":
+
+                                marker.ns = marker.ns.replace(
+                                    "reverse_parking_",
+                                    "reverse_optimized_",
+                                    1,
+                                )
+
+                            if name != active:
+
+                                # The inactive path is a
+                                # muted comparison reference.
+                                marker.color.r = 0.60
+                                marker.color.g = 0.65
+                                marker.color.b = 0.70
+                                marker.color.a = 0.50
+
+                                if marker.type == Marker.LINE_STRIP:
+
+                                    marker.scale.x = 0.20
+
+                                    for point in marker.points:
+                                        point.z = 0.40
+
+                                elif marker.type == Marker.SPHERE_LIST:
+
+                                    marker.scale.x = 0.22
+                                    marker.scale.y = 0.22
+                                    marker.scale.z = 0.22
+
+                                    for point in marker.points:
+                                        point.z = 0.50
+
+                        markers.extend(path_markers)
 
         elif not self.busy and self.session.playback_allowed:
 
-            colors = {
-                "BASELINE": (1.0, 0.5, 0.05),
-                "OPTIMIZED": (0.1, 0.65, 1.0),
-            }
+            # Forward visualization uses the same active/reference
+            # style as reverse parking. Path geometry is unchanged.
+            active_name = self.session.active_trajectory
 
-            for name in self.session.available_trajectories:
+            active_color = (0.15, 0.85, 0.40)
+
+            reference_color = (0.60, 0.65, 0.70)
+
+            # Publish inactive reference paths before the active path.
+            ordered_names = sorted(
+                self.session.available_trajectories,
+                key=lambda name: name == active_name,
+            )
+
+            for name in ordered_names:
 
                 path = self.session.get_path(name)
+
+                active = (
+                    name == active_name
+                )
 
                 marker = self.marker(
                     name.lower() + "_path",
                     700,
                     Marker.LINE_STRIP,
-                    colors[name],
+                    active_color if active else reference_color,
+                )
+
+                marker.color.a = (
+                    1.0 if active else 0.5
                 )
 
                 marker.scale.x = (
-                    0.16 if name == "BASELINE" else 0.09
+                    0.16 if active else 0.20
                 )
 
                 marker.points = [
                     Point(
                         x=p.pose.x,
                         y=p.pose.y,
-                        z=0.45,
+                        z=0.45 if active else 0.40,
                     )
                     for p in path.points
                 ]
