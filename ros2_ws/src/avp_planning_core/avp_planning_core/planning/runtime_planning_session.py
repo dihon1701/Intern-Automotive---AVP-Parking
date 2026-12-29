@@ -17,7 +17,22 @@ from ..path_smoothing.path_metrics import path_metrics
 
 class RuntimePlanningSession:
 
-    def __init__(self, manager, builder):
+    def __init__(
+        self,
+        manager,
+        builder,
+        *,
+        enable_reverse_playback=False,
+    ):
+
+        if type(enable_reverse_playback) is not bool:
+            raise TypeError(
+                "enable_reverse_playback must be bool"
+            )
+
+        self._enable_reverse_playback = (
+            enable_reverse_playback
+        )
 
         self.manager = manager
         self.builder = builder
@@ -95,11 +110,17 @@ class RuntimePlanningSession:
     @property
     def playback_allowed(self):
 
-        # Reverse playback is deferred until R7.
         return (
             self.status == "READY"
-            and self.parking_mode is ParkingMode.FORWARD
             and self.get_active_path() is not None
+            and (
+                self.parking_mode is ParkingMode.FORWARD
+                or (
+                    self._enable_reverse_playback
+                    and self.parking_mode is ParkingMode.REVERSE
+                    and self.active_trajectory == "BASELINE"
+                )
+            )
         )
 
     @staticmethod

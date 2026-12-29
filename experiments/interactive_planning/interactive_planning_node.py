@@ -7,6 +7,11 @@ import math
 import time
 
 from bisect import bisect_right
+
+from direction_aware_playback import (
+    DirectionAwarePlayback,
+    DirectionAwarePlaybackClock,
+)
 import multiprocessing
 
 from concurrent.futures import ProcessPoolExecutor
@@ -75,6 +80,7 @@ class InteractivePlanningNode(Node):
         self.session = RuntimePlanningSession(
             self.manager,
             self.builder,
+            enable_reverse_playback=True,
         )
 
         self.preview_snapshot = self.builder.build(
@@ -113,6 +119,8 @@ class InteractivePlanningNode(Node):
         self.rows = []
         self.ds = []
         self.active_name = None
+
+        self._reverse_clock = None
 
         self.command_message = ""
         self.command_id = None
@@ -261,6 +269,8 @@ class InteractivePlanningNode(Node):
         publisher.publish(msg)
 
     def clear_playback(self):
+
+        self._reverse_clock = None
 
         self.rows = []
         self.ds = []
@@ -522,9 +532,11 @@ class InteractivePlanningNode(Node):
 
             self.future = None
 
-        if success and self.session.playback_allowed:
-
-            self.load_active_path()
+        if (
+            success
+            and self.session.playback_allowed
+            and self.load_active_path()
+        ):
 
             self.get_logger().info(
                 "Planning READY | "
@@ -536,8 +548,8 @@ class InteractivePlanningNode(Node):
 
             self.clear_playback()
 
-            self.get_logger().info(
-                "Planning READY | Reverse playback deferred"
+            self.get_logger().warning(
+                "Planning READY | Playback unavailable"
             )
 
         else:
@@ -565,6 +577,53 @@ class InteractivePlanningNode(Node):
             self.clear_playback()
             return False
 
+        self._reverse_clock = None
+
+        if self.session.parking_mode is ParkingMode.REVERSE:
+
+            snapshot = self.session.get_snapshot()
+
+            if snapshot is None:
+
+                self.clear_playback()
+                return False
+
+            try:
+
+                bicycle = KinematicBicycle(
+                    snapshot.request.configuration.vehicle_params
+                )
+
+                timeline = DirectionAwarePlayback(
+                    path,
+                    bicycle,
+                    forward_speed_mps=1.0,
+                    reverse_speed_mps=1.0,
+                    cusp_stop_sec=1.0,
+                )
+
+                self._reverse_clock = (
+                    DirectionAwarePlaybackClock(timeline)
+                )
+
+            except (TypeError, ValueError, ArithmeticError) as exc:
+
+                self.clear_playback()
+
+                self.get_logger().error(
+                    "Reverse playback initialization failed: "
+                    + str(exc)
+                )
+
+                return False
+
+            self.get_logger().info(
+                "Reverse playback timeline READY | "
+                f"Length: {path.length_m:.6f} m | "
+                f"Duration: {timeline.duration_sec:.6f} s | "
+                f"Cusps: {len(timeline.cusp_distances_m)}"
+            )
+
         self.active_name = self.session.active_trajectory
 
         self.rows = [
@@ -587,11 +646,22 @@ class InteractivePlanningNode(Node):
 
     def ready(self):
 
-        return (
-            not self.busy
-            and self.session.playback_allowed
-            and bool(self.rows)
-        )
+        if (
+            self.busy
+            or not self.session.playback_allowed
+            or not self.rows
+        ):
+            return False
+
+        if self.session.parking_mode is ParkingMode.REVERSE:
+
+            return (
+                self._reverse_clock is not None
+                and self._reverse_clock.playback.path
+                is self.session.get_active_path()
+            )
+
+        return self._reverse_clock is None
 
     def select_trajectory(self, name, response):
 
@@ -611,7 +681,16 @@ class InteractivePlanningNode(Node):
                 name + " unavailable",
             )
 
-        self.load_active_path()
+        if not self.load_active_path():
+
+            self.publish_scene()
+
+            return self.reply(
+                response,
+                False,
+                "Trajectory playback initialization failed",
+            )
+
         self.publish_scene()
 
         return self.reply(
@@ -645,6 +724,20 @@ class InteractivePlanningNode(Node):
                 "No playable trajectory",
             )
 
+        if self._reverse_clock is not None:
+
+            self._reverse_clock.start(
+                time.monotonic()
+            )
+
+            self.mode = self._reverse_clock.mode
+
+            return self.reply(
+                response,
+                True,
+                "Playback started/resumed",
+            )
+
         self.epoch = (
             time.monotonic() - self.paused_elapsed
         )
@@ -665,6 +758,20 @@ class InteractivePlanningNode(Node):
                 response,
                 False,
                 "Playback is not running",
+            )
+
+        if self._reverse_clock is not None:
+
+            self._reverse_clock.pause(
+                time.monotonic()
+            )
+
+            self.mode = self._reverse_clock.mode
+
+            return self.reply(
+                response,
+                True,
+                self.mode,
             )
 
         self.paused_elapsed = min(
@@ -694,6 +801,18 @@ class InteractivePlanningNode(Node):
                 "No valid trajectory",
             )
 
+        if self._reverse_clock is not None:
+
+            self._reverse_clock.reset()
+
+            self.mode = self._reverse_clock.mode
+
+            return self.reply(
+                response,
+                True,
+                "Reset to start pose",
+            )
+
         self.mode = "WAITING"
         self.epoch = None
         self.paused_elapsed = 0.0
@@ -712,6 +831,20 @@ class InteractivePlanningNode(Node):
                 response,
                 False,
                 "No valid trajectory",
+            )
+
+        if self._reverse_clock is not None:
+
+            self._reverse_clock.replay(
+                time.monotonic()
+            )
+
+            self.mode = self._reverse_clock.mode
+
+            return self.reply(
+                response,
+                True,
+                "Replay started",
             )
 
         self.paused_elapsed = 0.0
@@ -1586,7 +1719,40 @@ class InteractivePlanningNode(Node):
 
         ready = self.ready()
 
-        if ready:
+        reverse_sample = None
+
+        if ready and self._reverse_clock is not None:
+
+            reverse_sample = self._reverse_clock.advance(
+                time.monotonic()
+            )
+
+            self.mode = self._reverse_clock.mode
+
+            length = (
+                self._reverse_clock.playback.path.length_m
+            )
+
+            distance = reverse_sample.distance_m
+
+            pose = reverse_sample.state.pose
+
+            curvature = reverse_sample.curvature
+
+            goal = (
+                self.session.get_snapshot()
+                .request.resolved_mission.goal_pose
+            )
+
+            planning = (
+                self.active_name + " | VALIDATED"
+            )
+
+            # Keep the control state RUNNING at a cusp.
+            # The sample still reports STATIONARY and zero speed.
+            phase = self.mode
+
+        elif ready:
 
             length = self.ds[-1]
 
@@ -1660,14 +1826,20 @@ class InteractivePlanningNode(Node):
 
             phase = "UNAVAILABLE"
 
-        state = VehicleState(
-            pose=pose,
-            speed_mps=1.0 if moving else 0.0,
-            direction=(
-                MovementDirection.FORWARD
-                if moving else MovementDirection.STATIONARY
-            ),
-        )
+        if reverse_sample is not None:
+
+            state = reverse_sample.state
+
+        else:
+
+            state = VehicleState(
+                pose=pose,
+                speed_mps=1.0 if moving else 0.0,
+                direction=(
+                    MovementDirection.FORWARD
+                    if moving else MovementDirection.STATIONARY
+                ),
+            )
 
         stamp = self.get_clock().now().to_msg()
 
