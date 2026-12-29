@@ -215,6 +215,19 @@ public:
         auto *options_layout =
             new QFormLayout(options_group);
 
+        parking_mode_selector_ = new QComboBox();
+
+        parking_mode_selector_->addItem(
+            "Forward Parking", "FORWARD");
+
+        parking_mode_selector_->addItem(
+            "Reverse Parking", "REVERSE");
+
+        parking_mode_selector_->setCurrentIndex(-1);
+
+        options_layout->addRow(
+            "Parking mode", parking_mode_selector_);
+
         options_layout->addRow(
             "Motion policy",
             motion_policy_label_ = new QLabel("--"));
@@ -352,6 +365,10 @@ public:
         reset_client_ = node_->create_client<Trigger>(
             "/avp/scenario/reset");
 
+        parking_mode_client_ =
+            node_->create_client<SetBool>(
+                "/avp/scenario/set_reverse_parking");
+
         auto qos = rclcpp::QoS(1)
             .reliable()
             .transient_local();
@@ -478,6 +495,27 @@ public:
             });
 
         connect(
+            parking_mode_selector_,
+            qOverload<int>(&QComboBox::activated),
+            this,
+            [this](int index)
+            {
+                request_parking_mode(index);
+            });
+
+        connect(
+            smoothing_,
+            &QCheckBox::toggled,
+            this,
+            [this](bool checked)
+            {
+                if (parking_mode_ == "FORWARD")
+                {
+                    forward_smoothing_checked_ = checked;
+                }
+            });
+
+        connect(
             plan_button_,
             &QPushButton::clicked,
             this,
@@ -578,6 +616,46 @@ private:
             playback_status_ != "RUNNING" &&
             !pending_ &&
             !awaiting_state_;
+    }
+
+    bool parking_mode_known() const
+    {
+        return parking_mode_ == "FORWARD" ||
+            parking_mode_ == "REVERSE";
+    }
+
+    bool can_edit_parking_mode() const
+    {
+        return can_edit() &&
+            parking_mode_known() &&
+            parking_mode_editable_ &&
+            playback_status_ != "PAUSED" &&
+            parking_mode_client_->service_is_ready();
+    }
+
+    bool parking_mode_acknowledged() const
+    {
+        return parking_mode_ == requested_parking_mode_ &&
+            scenario_revision_ > requested_revision_;
+    }
+
+    void sync_parking_mode()
+    {
+        const QSignalBlocker blocker(
+            parking_mode_selector_);
+
+        parking_mode_selector_->setCurrentIndex(
+            parking_mode_selector_->findData(
+                parking_mode_));
+    }
+
+    void sync_smoothing()
+    {
+        const QSignalBlocker blocker(smoothing_);
+
+        smoothing_->setChecked(
+            parking_mode_ == "FORWARD" &&
+            forward_smoothing_checked_);
     }
 
     void receive_drop_off_state(
@@ -701,6 +779,22 @@ private:
 
         scenario_editable_ =
             obj["editable"].toBool();
+
+        parking_mode_ =
+            obj["parking_mode"].toString();
+
+        parking_mode_editable_ =
+            obj["parking_mode_editable"].toBool(false);
+
+        sync_parking_mode();
+
+        if (awaiting_state_ &&
+            waiting_for_mode_ &&
+            parking_mode_acknowledged())
+        {
+            awaiting_state_ = false;
+            waiting_for_mode_ = false;
+        }
 
         target_ = obj["target"].toString();
 
@@ -949,6 +1043,7 @@ private:
 
         if (awaiting_state_ &&
             !waiting_for_reset_ &&
+            !waiting_for_mode_ &&
             (saw_planning_ ||
              planning_status_ == "PLANNING"))
         {
@@ -1030,10 +1125,24 @@ private:
 
         target_mode_->setEnabled(editable);
         obstacle_mode_->setEnabled(editable);
-        smoothing_->setEnabled(editable);
+        sync_parking_mode();
+        sync_smoothing();
+
+        parking_mode_selector_->setEnabled(
+            can_edit_parking_mode());
+
+        smoothing_->setEnabled(
+            editable &&
+            parking_mode_ == "FORWARD");
+
+        smoothing_->setToolTip(
+            parking_mode_ == "REVERSE"
+            ? QString("Reverse path smoothing is deferred")
+            : QString("Enable forward path smoothing"));
 
         plan_button_->setEnabled(
             editable &&
+            parking_mode_known() &&
             !pose_dirty_ &&
             drop_off_valid_ &&
             plan_client_->service_is_ready());
@@ -1187,12 +1296,112 @@ private:
     }
 
     // ==========================================
+    // Parking mode service
+    // ==========================================
+
+    void request_parking_mode(int index)
+    {
+        const QString requested =
+            parking_mode_selector_->itemData(
+                index).toString();
+
+        sync_parking_mode();
+
+        if (!can_edit_parking_mode())
+        {
+            return;
+        }
+
+        if (requested != "FORWARD" &&
+            requested != "REVERSE")
+        {
+            return;
+        }
+
+        if (requested == parking_mode_)
+        {
+            return;
+        }
+
+        pending_ = true;
+        pending_started_ = Clock::now();
+
+        requested_revision_ = scenario_revision_;
+        requested_parking_mode_ = requested;
+
+        feedback_label_->setText(
+            "Changing parking mode to " + requested + "...");
+
+        auto request =
+            std::make_shared<SetBool::Request>();
+
+        request->data = requested == "REVERSE";
+
+        try
+        {
+            auto result =
+                parking_mode_client_->async_send_request(
+                    request,
+                    [this](
+                        rclcpp::Client<SetBool>::SharedFuture future)
+                    {
+                        pending_ = false;
+                        cancel_pending_ = {};
+
+                        try
+                        {
+                            const auto response = future.get();
+
+                            feedback_label_->setText(
+                                QString::fromStdString(
+                                    response->message));
+
+                            if (response->success &&
+                                !parking_mode_acknowledged())
+                            {
+                                awaiting_state_ = true;
+                                waiting_for_mode_ = true;
+                                waiting_for_reset_ = false;
+                                pending_started_ = Clock::now();
+                            }
+                        }
+                        catch (const std::exception &e)
+                        {
+                            feedback_label_->setText(
+                                QString::fromUtf8(e.what()));
+                        }
+
+                        update_buttons();
+                    });
+
+            const auto id = result.request_id;
+
+            cancel_pending_ =
+                [client = parking_mode_client_, id]()
+                {
+                    client->remove_pending_request(id);
+                };
+        }
+        catch (const std::exception &e)
+        {
+            pending_ = false;
+            cancel_pending_ = {};
+
+            feedback_label_->setText(
+                QString::fromUtf8(e.what()));
+        }
+
+        update_buttons();
+    }
+
+    // ==========================================
     // 15. Plan service
     // ==========================================
 
     void request_plan()
     {
         if (!can_edit() ||
+            !parking_mode_known() ||
             pose_dirty_ ||
             !drop_off_valid_ ||
             !plan_client_->service_is_ready())
@@ -1210,7 +1419,9 @@ private:
         auto request =
             std::make_shared<SetBool::Request>();
 
-        request->data = smoothing_->isChecked();
+        request->data =
+            parking_mode_ == "FORWARD" &&
+            smoothing_->isChecked();
 
         try
         {
@@ -1377,8 +1588,13 @@ private:
         pending_ = false;
         awaiting_state_ = false;
         waiting_for_reset_ = false;
+        waiting_for_mode_ = false;
+
+        requested_parking_mode_.clear();
 
         pending_command_id_.clear();
+
+        sync_parking_mode();
 
         feedback_label_->setText(
             "Acknowledgement timeout. "
@@ -1390,6 +1606,7 @@ private:
     // ==========================================
 
     QComboBox *drop_off_selector_;
+    QComboBox *parking_mode_selector_;
 
     QLabel *drop_off_validation_label_;
     QLabel *motion_policy_label_;
@@ -1447,6 +1664,7 @@ private:
     rclcpp::Subscription<String>::SharedPtr status_sub_;
 
     rclcpp::Client<SetBool>::SharedPtr plan_client_;
+    rclcpp::Client<SetBool>::SharedPtr parking_mode_client_;
     rclcpp::Client<Trigger>::SharedPtr reset_client_;
 
     rclcpp::executors::SingleThreadedExecutor executor_;
@@ -1458,6 +1676,12 @@ private:
     QString planning_status_;
     QString playback_status_;
     QString pending_command_id_;
+    QString parking_mode_;
+    QString requested_parking_mode_;
+
+    bool parking_mode_editable_ = false;
+    bool waiting_for_mode_ = false;
+    bool forward_smoothing_checked_ = true;
 
     bool scenario_received_ = false;
     bool status_received_ = false;

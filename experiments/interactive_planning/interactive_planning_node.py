@@ -46,7 +46,10 @@ from avp_planning_core.kinematics.kinematic_bicycle import (
 )
 
 from avp_planning_core.models.vehicle import VehicleState
-from avp_planning_core.models.enums import MovementDirection
+from avp_planning_core.models.enums import (
+    MovementDirection,
+    ParkingMode,
+)
 
 from avp_planning_core.collision.collision_geometry import (
     polygon_to_shapely,
@@ -177,6 +180,12 @@ class InteractivePlanningNode(Node):
             self.on_plan,
         )
 
+        self.parking_mode_srv = self.create_service(
+            SetBool,
+            "/avp/scenario/set_reverse_parking",
+            self.on_set_reverse_parking,
+        )
+
         self._service_handles = []
 
         callbacks = {
@@ -223,6 +232,16 @@ class InteractivePlanningNode(Node):
         return (
             not self.busy
             and self.mode != "RUNNING"
+        )
+
+    @property
+    def parking_mode_editable(self):
+
+        # Do not change parking mode during planning,
+        # running playback, or paused playback.
+        return (
+            self.editable
+            and self.mode != "PAUSED"
         )
 
     @staticmethod
@@ -322,6 +341,55 @@ class InteractivePlanningNode(Node):
             )
 
         self.get_logger().info(self.command_message)
+
+    def on_set_reverse_parking(self, request, response):
+
+        if not self.parking_mode_editable:
+
+            return self.reply(
+                response,
+                False,
+                "Parking mode is locked",
+            )
+
+        parking_mode = (
+            ParkingMode.REVERSE
+            if request.data
+            else ParkingMode.FORWARD
+        )
+
+        try:
+
+            changed = self.manager.set_parking_mode(
+                parking_mode
+            )
+
+            if changed:
+                self.invalidate()
+
+            self.publish_status()
+
+            message = (
+                f"Parking mode: {parking_mode.name}"
+                if changed
+                else f"Parking mode unchanged: {parking_mode.name}"
+            )
+
+            self.get_logger().info(message)
+
+            return self.reply(
+                response,
+                True,
+                message,
+            )
+
+        except Exception as exc:
+
+            return self.reply(
+                response,
+                False,
+                type(exc).__name__ + ": " + str(exc),
+            )
 
     def on_reset_scenario(self, request, response):
 
@@ -807,6 +875,9 @@ class InteractivePlanningNode(Node):
             self, "_drop_off_ui_options", {}
         )
 
+        self.preview_snapshot = None
+        goal_preview = None
+
         try:
 
             snapshot = self.builder.build(
@@ -815,6 +886,21 @@ class InteractivePlanningNode(Node):
 
             request = snapshot.request
             cfg = request.configuration
+
+            self.preview_snapshot = snapshot
+
+            goal_pose = request.resolved_mission.goal_pose
+
+            goal_preview = {
+                "revision": snapshot.revision,
+                "parking_id":
+                    request.resolved_mission.mission.target_parking_id,
+                "parking_mode":
+                    request.resolved_mission.mission.parking_mode.name,
+                "x": goal_pose.x,
+                "y": goal_pose.y,
+                "yaw_deg": math.degrees(goal_pose.yaw),
+            }
 
             options = {
                 "motion_policy":
@@ -854,6 +940,7 @@ class InteractivePlanningNode(Node):
             "drop_off_zones": presets,
             "drop_off_validation": validation,
             "planning_options": options,
+            "goal_preview": goal_preview,
         }
 
         self._cached_drop_off_ui_state = state
@@ -990,6 +1077,10 @@ class InteractivePlanningNode(Node):
             self, "_map_marker_revision", None
         ) != revision:
 
+            # Reuse the request snapshot constructed for
+            # scenario UI state. The result is revision-cached.
+            self.drop_off_ui_state()
+
             scenario = (
                 self.manager.build_scenario_config()
             )
@@ -1059,6 +1150,52 @@ class InteractivePlanningNode(Node):
 
                 break
 
+            snapshot = self.preview_snapshot
+
+            if (
+                snapshot is not None
+                and snapshot.revision == revision
+            ):
+
+                goal = (
+                    snapshot.request
+                    .resolved_mission.goal_pose
+                )
+
+                # Arrow represents the vehicle heading,
+                # not its movement direction.
+                arrow_length = 1.4
+
+                goal_arrow = self.marker(
+                    "parking_goal_heading",
+                    0,
+                    Marker.ARROW,
+                    (0.15, 0.9, 0.35),
+                )
+
+                goal_arrow.header.frame_id = (
+                    context.metadata.frame_id
+                )
+
+                goal_arrow.scale.x = 0.10
+                goal_arrow.scale.y = 0.23
+                goal_arrow.scale.z = 0.25
+
+                goal_arrow.points = [
+                    Point(
+                        x=goal.x,
+                        y=goal.y,
+                        z=0.50,
+                    ),
+                    Point(
+                        x=goal.x + arrow_length * math.cos(goal.yaw),
+                        y=goal.y + arrow_length * math.sin(goal.yaw),
+                        z=0.50,
+                    ),
+                ]
+
+                markers.append(goal_arrow)
+
             self._cached_map_markers = MarkerArray(
                 markers=markers
             )
@@ -1076,11 +1213,191 @@ class InteractivePlanningNode(Node):
             self._cached_map_markers
         )
 
+    def _reverse_path_markers(self, path):
+        """Render a validated mixed-direction path.
+
+        Visualization only: preserve the certified path,
+        direction labels, cusp poses and arc lengths.
+        No planning or playback state is modified.
+        """
+
+        if len(path.points) < 2:
+            return []
+
+        colors = {
+            MovementDirection.FORWARD: (
+                0.15, 0.85, 0.40
+            ),
+            MovementDirection.REVERSE: (
+                1.0, 0.60, 0.05
+            ),
+        }
+
+        namespaces = {
+            MovementDirection.FORWARD:
+                "reverse_parking_forward_path",
+            MovementDirection.REVERSE:
+                "reverse_parking_reverse_path",
+        }
+
+        markers = []
+        cusp_points = []
+
+        previous_direction = None
+        run_marker = None
+
+        # Visualization sampling resolution only.
+        # The original certified PlanningPath is unchanged.
+        render_step_m = 0.10
+
+        wheelbase = self.cfg.vehicle_params.wheel_base
+
+        def point(pose):
+            return Point(
+                x=float(pose.x),
+                y=float(pose.y),
+                z=0.45,
+            )
+
+        for a, b in zip(
+            path.points,
+            path.points[1:],
+        ):
+
+            direction = a.direction
+
+            if direction not in colors:
+                raise ValueError(
+                    "Invalid moving path direction"
+                )
+
+            distance = (
+                b.accumulated_distance_m
+                - a.accumulated_distance_m
+            )
+
+            if (
+                not math.isfinite(distance)
+                or distance <= 0.0
+            ):
+                raise ValueError(
+                    "Invalid visualization arc length"
+                )
+
+            # A direction change occurs at the shared
+            # boundary pose, not at an interpolated point.
+            if direction is not previous_direction:
+
+                if previous_direction is not None:
+                    cusp_points.append(point(a.pose))
+
+                run_marker = self.marker(
+                    namespaces[direction],
+                    700 + len(markers),
+                    Marker.LINE_STRIP,
+                    colors[direction],
+                )
+
+                run_marker.scale.x = 0.16
+
+                run_marker.points = [
+                    point(a.pose)
+                ]
+
+                markers.append(run_marker)
+
+            steering = math.atan(
+                wheelbase * a.curvature
+            )
+
+            sign = (
+                1.0
+                if direction is MovementDirection.FORWARD
+                else -1.0
+            )
+
+            sample_count = max(
+                1,
+                math.ceil(distance / render_step_m),
+            )
+
+            # Use the same signed bicycle propagation
+            # as the original planning geometry.
+            for j in range(1, sample_count):
+
+                ds = (
+                    sign * distance * j / sample_count
+                )
+
+                pose = self.bicycle.propagate(
+                    a.pose,
+                    ds,
+                    steering,
+                )
+
+                run_marker.points.append(
+                    point(pose)
+                )
+
+            # Preserve every original segment endpoint.
+            run_marker.points.append(
+                point(b.pose)
+            )
+
+            previous_direction = direction
+
+        if cusp_points:
+
+            cusp_marker = self.marker(
+                "reverse_parking_cusps",
+                900,
+                Marker.SPHERE_LIST,
+                (1.0, 0.15, 0.15),
+            )
+
+            cusp_marker.scale.x = 0.30
+            cusp_marker.scale.y = 0.30
+            cusp_marker.scale.z = 0.30
+
+            for cusp in cusp_points:
+                cusp.z = 0.55
+
+            cusp_marker.points = cusp_points
+
+            markers.append(cusp_marker)
+
+        return markers
+
+
     def publish_paths(self):
 
         markers = [self.delete_all()]
 
-        if not self.busy and self.session.playback_allowed:
+        if (
+            not self.busy
+            and self.session.status == "READY"
+            and self.manager.parking_mode
+                is ParkingMode.REVERSE
+        ):
+
+            snapshot = self.session.get_snapshot()
+
+            if (
+                snapshot is not None
+                and snapshot.revision == self.manager.revision
+                and "BASELINE"
+                    in self.session.available_trajectories
+            ):
+
+                path = self.session.get_path(
+                    "BASELINE"
+                )
+
+                markers.extend(
+                    self._reverse_path_markers(path)
+                )
+
+        elif not self.busy and self.session.playback_allowed:
 
             colors = {
                 "BASELINE": (1.0, 0.5, 0.05),
@@ -1143,6 +1460,8 @@ class InteractivePlanningNode(Node):
                 "target": self.manager.target_parking_id,
                 "occupied": self.manager.occupied_parking_ids,
                 "parking_ids": self.builder.parking_ids,
+                "parking_mode": self.manager.parking_mode.name,
+                "parking_mode_editable": self.parking_mode_editable,
                 "editable": self.editable,
                 **self.drop_off_ui_state(),
                 "command_id": self.command_id,

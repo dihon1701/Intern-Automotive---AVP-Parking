@@ -111,6 +111,9 @@ Visualization Manager:
       Namespaces:
         baseline_path: true
         optimized_path: true
+        reverse_parking_forward_path: true
+        reverse_parking_reverse_path: true
+        reverse_parking_cusps: true
       Topic:
         Depth: 1
         Durability Policy: Transient Local
